@@ -1,0 +1,151 @@
+/**
+ * kreativrohlinge.de – Footer (HTML-Block „kr-footer-2026“ aus docs/design/vorlagen/08-footer.html)
+ * und Copyright-Zeile.
+ */
+
+.kr-footer {
+	background-color: var(--kr-color-secondary);
+	color: var(--kr-color-footer-text);
+	padding-block: 56px 24px;
+}
+
+.kr-footer a {
+	color: #FFFFFF;
+	text-decoration: none;
+}
+
+.kr-footer a:hover,
+.kr-footer a:focus-visible {
+	color: var(--kr-color-brand);
+}
+
+.kr-footer__grid {
+	display: grid;
+	grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)) 1.3fr;
+	gap: 32px;
+}
+
+.kr-footer__brand p {
+	margin: 16px 0;
+	max-width: 36ch;
+	line-height: 1.6;
+}
+
+.kr-footer__logo {
+	display: inline-block;
+	font-size: 22px;
+	font-weight: 600;
+	color: #FFFFFF;
+}
+
+.kr-footer__logo span { color: var(--kr-color-brand); }
+
+.kr-footer__title {
+	margin: 0 0 14px;
+	font-size: 16px;
+	font-weight: 600;
+	color: #FFFFFF;
+}
+
+.kr-footer__list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-footer__list li { margin: 0; }
+
+/* Akkordeon mobil über <details>; ab Tablet immer offen */
+.kr-footer__col summary {
+	list-style: none;
+	cursor: default;
+}
+
+.kr-footer__col summary::-webkit-details-marker { display: none; }
+
+@media (min-width: 769px) {
+	.kr-footer__col summary { pointer-events: none; }
+}
+
+.kr-footer__newsletter p { margin: 0 0 12px; }
+
+.kr-footer__payments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 40px 0 0;
+	padding: 24px 0 0;
+	border-top: 1px solid rgba(255, 255, 255, .12);
+	list-style: none;
+}
+
+.kr-footer__payments li {
+	margin: 0;
+	padding: 6px 12px;
+	border-radius: var(--kr-radius-sm);
+	background-color: #FFFFFF;
+	color: var(--kr-color-secondary);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+	.kr-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.kr-footer__brand,
+	.kr-footer__newsletter { grid-column: 1 / -1; }
+}
+
+@media (max-width: 768px) {
+	.kr-footer { padding-block: 40px 16px; }
+	.kr-footer__grid { grid-template-columns: 1fr; gap: 0; }
+	.kr-footer__brand { margin-bottom: 16px; }
+	.kr-footer__newsletter { margin-top: 24px; }
+
+	.kr-footer__col {
+		border-bottom: 1px solid rgba(255, 255, 255, .12);
+	}
+
+	.kr-footer__col summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 48px;
+		cursor: pointer;
+	}
+
+	.kr-footer__col summary::after {
+		content: "+";
+		font-size: 20px;
+		color: var(--kr-color-brand);
+	}
+
+	.kr-footer__col[open] summary::after { content: "–"; }
+	.kr-footer__col .kr-footer__title { margin: 0; }
+	.kr-footer__col .kr-footer__list { padding-bottom: 16px; }
+}
+
+/* Copyright-Zeile (Theme Settings → Footer → Copyrights) */
+.wd-copyrights {
+	font-size: 14px;
+}
+
+.kr-copyright-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 6px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (max-width: 768px) {
+	.wd-copyrights .wd-grid,
+	.wd-copyrights .container {
+		text-align: center;
+	}
+
+	.kr-copyright-links { justify-content: center; }
+}

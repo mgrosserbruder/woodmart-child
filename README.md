@@ -1,25 +1,19 @@
-# woodmart-child (Platzhalter)
+# woodmart-child
 
-Hier entstehen später die **updatefähigen Anpassungen** für das WoodMart-Theme
-in Form eines Child-Themes. Das Parent-Theme WoodMart wird **nicht** ins
-Repository übernommen oder verändert.
-
-Noch ist hier bewusst kein lauffähiges Theme angelegt. Der Shop ist nicht mit
-Claude Code verbunden; Änderungen werden ausschließlich per Pull Request
-vorbereitet und anschließend manuell (zuerst auf Staging, mit Backup) eingespielt.
-
-Geplante Struktur:
+Das im Shop aktive **WoodMart-Child-Theme** von kreativrohlinge.de. Das Parent-Theme
+WoodMart wird **nicht** ins Repository übernommen oder verändert.
 
 ```
 woodmart-child/
 ├── style.css            # Child-Theme-Header (Template: woodmart)
-├── functions.php        # Laden der Assets, Hooks und Filter
-├── assets/
-│   ├── css/             # nach Bereichen getrennt: base, header, footer, home, shop, product
-│   ├── js/
-│   └── fonts/           # lokal eingebundene Schriften (DSGVO)
-└── woocommerce/         # Template-Overrides nur, wenn unvermeidbar
+├── functions.php        # Laden der Assets, Mindestbestellwert 40 € (bestehend)
+├── screenshot.png
+└── assets/
+    ├── css/             # base (Tokens), header, home, shop, product, footer
+    └── js/footer.js     # Footer-Akkordeon mobil
 ```
 
-Prüft zuerst, ob im Shop bereits ein WoodMart-Child-Theme aktiv ist – dann wird
-dessen Stand hier übernommen, statt ein neues anzulegen.
+- Werte (Farben, Radien, Abstände) stammen aus `docs/design/design-tokens.md`.
+- Eigene Klassen beginnen mit `kr-`; WoodMart-Klassen werden nur ergänzt, nicht ersetzt.
+- HTML-Vorlagen für WoodMart-HTML-Blöcke liegen in `docs/design/vorlagen/`.
+- Einspielen und Prüfen: `docs/design/staging-anleitung.md` (zuerst Staging, mit Backup).

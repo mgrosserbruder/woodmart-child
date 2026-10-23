@@ -1,0 +1,160 @@
+/**
+ * kreativrohlinge.de – Produktseite.
+ * Sticky-Add-to-Cart, Akkordeon, Galerie und „After add to cart“-HTML-Block
+ * werden in WoodMart → Theme Settings → Single product eingestellt.
+ */
+
+/* Produkttitel */
+.single-product .summary .product_title {
+	color: var(--kr-color-heading);
+	line-height: 1.2;
+}
+
+/* Preis gut sichtbar, MwSt.-/Versandhinweis dezent (Germanized/German Market) */
+.single-product .summary > .price,
+.single-product .summary .price {
+	font-weight: 600;
+	color: var(--kr-color-heading);
+}
+
+.single-product .summary .wc-gzd-additional-info,
+.single-product .summary .legal-price-info,
+.single-product .summary .wgm-info,
+.single-product .summary .woocommerce-de_price_taxrate,
+.single-product .summary .woocommerce_de_versandkosten {
+	font-size: 14px;
+	color: var(--kr-color-muted);
+}
+
+/* C7 – Kurzbeschreibung als Merkmalsliste mit Häkchen */
+.woocommerce-product-details__short-description ul {
+	list-style: none;
+	margin-left: 0;
+	padding-left: 0;
+}
+
+.woocommerce-product-details__short-description li {
+	position: relative;
+	margin-bottom: 6px;
+	padding-left: 1.6em;
+}
+
+.woocommerce-product-details__short-description li::before {
+	content: "✓";
+	position: absolute;
+	left: 0;
+	color: var(--kr-color-primary);
+	font-weight: 700;
+}
+
+/* Kaufbereich: Mengenfeld und Button auf gleiche Höhe */
+.single-product .summary form.cart .quantity input,
+.single-product .summary form.cart .quantity .plus,
+.single-product .summary form.cart .quantity .minus {
+	min-height: 48px;
+}
+
+.single-product .summary .single_add_to_cart_button {
+	min-height: 48px;
+	padding-inline: 32px;
+	border-radius: var(--kr-radius);
+	font-weight: 600;
+}
+
+/* C3 – Sofortkauf als Kontur-Button (ordnet sich dem gelben Haupt-Button unter) */
+.single-product .wd-buy-now-btn {
+	border: 2px solid var(--kr-color-secondary);
+	border-radius: var(--kr-radius);
+	min-height: 48px;
+}
+
+/* Variationen */
+.single-product .variations select {
+	border-radius: var(--kr-radius);
+	min-height: 44px;
+}
+
+.single-product .wd-swatch {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* Vertrauens-Box unter dem Button (Vorlage docs/design/vorlagen/07-produkt-vertrauen.html) */
+.kr-trust {
+	display: grid;
+	gap: 10px;
+	margin: 20px 0 0;
+	padding: 16px 18px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg-alt);
+	list-style: none;
+}
+
+.kr-trust li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--kr-color-text);
+}
+
+.kr-trust svg {
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
+	color: var(--kr-color-primary);
+}
+
+.kr-trust strong { color: var(--kr-color-heading); }
+
+/* Produkt-Meta (SKU, Kategorien) */
+.single-product .product_meta {
+	font-size: 14px;
+	color: var(--kr-color-muted);
+	border-top: 1px solid var(--kr-color-border);
+	padding-top: 16px;
+}
+
+/* Galerie: weiche Rundung */
+.woocommerce-product-gallery .wd-carousel-item img,
+.woocommerce-product-gallery .woocommerce-product-gallery__image img {
+	border-radius: var(--kr-radius-lg);
+}
+
+.woocommerce-product-gallery .wd-gallery-thumb img {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* Tabs / Akkordeon */
+.wd-accordion .wd-accordion-title {
+	border-bottom: 1px solid var(--kr-color-border);
+}
+
+.wd-accordion .wd-accordion-title.wd-active .wd-accordion-title-text,
+.woocommerce-tabs .wd-nav-tabs > li.active > a {
+	color: var(--kr-color-primary);
+}
+
+/* Technische Daten (Zusatzinformationen) als ruhige Tabelle */
+.woocommerce-product-attributes {
+	border-radius: var(--kr-radius);
+	overflow: hidden;
+}
+
+.woocommerce-product-attributes tr:nth-child(odd) {
+	background-color: var(--kr-color-bg-alt);
+}
+
+.woocommerce-product-attributes th {
+	width: 35%;
+	color: var(--kr-color-heading);
+	font-weight: 600;
+}
+
+/* Sticky-Add-to-Cart-Leiste */
+.wd-sticky-btn {
+	border-top: 1px solid var(--kr-color-border);
+	box-shadow: 0 -6px 20px rgba(27, 29, 26, .08);
+}

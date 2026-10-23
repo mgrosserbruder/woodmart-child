@@ -1,0 +1,451 @@
+/**
+ * kreativrohlinge.de – Startseite und wiederverwendbare Sektionen.
+ * Die Bausteine werden als WoodMart-HTML-Blöcke aus docs/design/vorlagen/
+ * eingefügt oder über die CSS-Klassen an Page-Builder-Sektionen vergeben.
+ */
+
+/* C5 – Sektions-Hilfsklassen (im Builder als CSS-Klasse vergeben) */
+.kr-section { padding-block: var(--kr-space-section); }
+.kr-section--cream { background-color: var(--kr-color-bg-alt); }
+.kr-section--tint { background-color: var(--kr-color-brand-tint); }
+.kr-section--dark { background-color: var(--kr-color-secondary); color: var(--kr-color-footer-text); }
+
+.kr-container {
+	width: 100%;
+	max-width: 1324px;
+	margin-inline: auto;
+	padding-inline: 15px;
+}
+
+.kr-eyebrow {
+	display: inline-block;
+	margin-bottom: 12px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--kr-color-primary);
+}
+
+.kr-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin-bottom: 32px;
+}
+
+.kr-section-head h2 { margin: 0; }
+.kr-section-head p { margin: 8px 0 0; max-width: 60ch; }
+
+/* Buttons innerhalb der Vorlagen (unabhängig von WoodMart-Buttons nutzbar) */
+.kr-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 12px 24px;
+	border: 2px solid transparent;
+	border-radius: var(--kr-radius);
+	font-weight: 600;
+	font-size: 15px;
+	line-height: 1.2;
+	text-decoration: none;
+	text-transform: none;
+	transition: background-color var(--kr-transition), color var(--kr-transition), border-color var(--kr-transition);
+}
+
+.kr-btn--cta {
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-secondary);
+}
+
+.kr-btn--cta:hover,
+.kr-btn--cta:focus-visible {
+	background-color: var(--kr-color-cta-hover);
+	color: var(--kr-color-secondary);
+}
+
+.kr-btn--outline {
+	background-color: transparent;
+	border-color: var(--kr-color-secondary);
+	color: var(--kr-color-secondary);
+}
+
+.kr-btn--outline:hover,
+.kr-btn--outline:focus-visible {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+.kr-btn--light {
+	background-color: transparent;
+	border-color: #FFFFFF;
+	color: #FFFFFF;
+}
+
+.kr-btn--light:hover,
+.kr-btn--light:focus-visible {
+	background-color: var(--kr-color-brand);
+	border-color: var(--kr-color-brand);
+	color: var(--kr-color-secondary);
+}
+
+.kr-link-arrow {
+	font-weight: 600;
+	color: var(--kr-color-primary);
+	text-decoration: none;
+}
+
+.kr-link-arrow::after { content: " →"; }
+.kr-link-arrow:hover { color: var(--kr-color-secondary); }
+
+/* H1 – Hero (ersetzt den Demo-Slider) */
+.kr-hero {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	align-items: center;
+	gap: 48px;
+	padding: 56px;
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg-alt);
+	overflow: hidden;
+}
+
+.kr-hero__content { position: relative; z-index: 1; }
+
+.kr-hero__title {
+	margin: 0 0 16px;
+	font-size: clamp(28px, 4vw, 48px);
+	line-height: 1.15;
+	color: var(--kr-color-heading);
+}
+
+.kr-hero__title mark {
+	background: linear-gradient(transparent 62%, var(--kr-color-brand) 62%);
+	color: inherit;
+	padding: 0 .1em;
+}
+
+.kr-hero__text {
+	margin: 0 0 28px;
+	font-size: 18px;
+	line-height: 1.6;
+	color: var(--kr-color-text);
+	max-width: 52ch;
+}
+
+.kr-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.kr-hero__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 24px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-hero__chips li {
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: 999px;
+	background-color: #FFFFFF;
+	font-size: 14px;
+	color: var(--kr-color-secondary);
+}
+
+.kr-hero__media {
+	position: relative;
+	aspect-ratio: 16 / 13;
+	border-radius: var(--kr-radius-lg);
+	overflow: hidden;
+	background-color: var(--kr-color-brand-tint);
+}
+
+.kr-hero__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.kr-hero__badge {
+	position: absolute;
+	left: 16px;
+	bottom: 16px;
+	padding: 8px 14px;
+	border-radius: var(--kr-radius);
+	background-color: #FFFFFF;
+	box-shadow: var(--kr-shadow-card);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--kr-color-secondary);
+}
+
+@media (max-width: 1024px) {
+	.kr-hero { gap: 32px; padding: 40px; }
+}
+
+@media (max-width: 768px) {
+	.kr-hero {
+		grid-template-columns: 1fr;
+		padding: 24px;
+	}
+
+	.kr-hero__media { order: -1; aspect-ratio: 4 / 3; }
+	.kr-hero__text { font-size: 16px; }
+	.kr-hero__actions .kr-btn { flex: 1 1 100%; }
+}
+
+/* H2 – USP-Leiste */
+.kr-usps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-usp {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius-lg);
+	background-color: #FFFFFF;
+}
+
+.kr-usp__icon {
+	display: grid;
+	place-items: center;
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+}
+
+.kr-usp__icon svg { width: 22px; height: 22px; }
+
+.kr-usp strong {
+	display: block;
+	margin-bottom: 2px;
+	color: var(--kr-color-heading);
+	font-size: 15px;
+}
+
+.kr-usp span {
+	display: block;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--kr-color-muted);
+}
+
+@media (max-width: 1024px) {
+	.kr-usps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 576px) {
+	.kr-usps { gap: 10px; }
+	.kr-usp { padding: 14px; gap: 10px; }
+	.kr-usp span { display: none; }
+}
+
+/* H3 – Drei Einstiege (Zielgruppen) */
+.kr-entries {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.kr-entry {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-brand-tint);
+	overflow: hidden;
+	transition: box-shadow var(--kr-transition), transform var(--kr-transition);
+}
+
+.kr-entry:hover,
+.kr-entry:focus-within {
+	box-shadow: var(--kr-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+.kr-entry--dark { background-color: var(--kr-color-secondary); }
+.kr-entry--dark .kr-entry__title,
+.kr-entry--dark .kr-entry__text { color: #FFFFFF; }
+.kr-entry--dark .kr-link-arrow { color: var(--kr-color-brand); }
+
+.kr-entry__media {
+	background-color: var(--kr-color-bg-alt);
+	overflow: hidden;
+}
+
+.kr-entry__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+}
+
+.kr-entry__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 8px;
+	padding: 24px;
+}
+
+.kr-entry__title {
+	margin: 0;
+	font-size: 22px;
+	color: var(--kr-color-heading);
+}
+
+.kr-entry__text {
+	margin: 0 0 8px;
+	color: var(--kr-color-text);
+}
+
+.kr-entry__body .kr-link-arrow { margin-top: auto; }
+
+/* gesamte Kachel klickbar, Link bleibt einziges Fokusziel */
+.kr-entry .kr-link-arrow::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+@media (max-width: 1024px) {
+	.kr-entries { gap: 16px; }
+	.kr-entry__body { padding: 18px; }
+	.kr-entry__title { font-size: 20px; }
+}
+
+@media (max-width: 768px) {
+	.kr-entries { grid-template-columns: 1fr; }
+	.kr-entry__media img { aspect-ratio: 16 / 9; }
+}
+
+/* H6 – Inspiration „Vorher → Nachher“ */
+.kr-beforeafter {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.kr-beforeafter figure {
+	position: relative;
+	margin: 0;
+	border-radius: var(--kr-radius-lg);
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	background-color: var(--kr-color-bg-alt);
+}
+
+@media (max-width: 576px) {
+	.kr-beforeafter { gap: 10px; }
+	.kr-beforeafter figure { aspect-ratio: 4 / 5; }
+}
+
+.kr-beforeafter img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.kr-beforeafter figcaption {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background-color: #FFFFFF;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--kr-color-secondary);
+}
+
+.kr-beforeafter figure:last-child figcaption {
+	background-color: var(--kr-color-brand);
+}
+
+/* H7 – Gewerbe-Band */
+.kr-b2b {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 32px;
+	padding: 48px;
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-secondary);
+	color: var(--kr-color-footer-text);
+}
+
+.kr-b2b h2 {
+	margin: 0 0 12px;
+	color: #FFFFFF;
+}
+
+.kr-b2b .kr-eyebrow { color: var(--kr-color-brand); }
+
+.kr-b2b__list {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-b2b__list li {
+	position: relative;
+	margin: 0;
+	padding-left: 28px;
+}
+
+.kr-b2b__list li::before {
+	content: "✓";
+	position: absolute;
+	left: 0;
+	font-weight: 700;
+	color: var(--kr-color-brand);
+}
+
+.kr-b2b__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+	.kr-b2b {
+		grid-template-columns: 1fr;
+		padding: 28px 20px;
+	}
+
+	.kr-b2b__actions .kr-btn { flex: 1 1 100%; }
+}
+
+/* WoodMart-Elemente auf der Startseite angleichen */
+.kr-section .wd-cat .wd-cat-thumb,
+.kr-section .wd-cat .wd-cat-thumb img { border-radius: var(--kr-radius-round); }
+.kr-section .wd-nav-tabs > li > a { font-weight: 600; }
+.kr-section .wd-nav-tabs > li.wd-active > a { color: var(--kr-color-primary); }

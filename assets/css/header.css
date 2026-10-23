@@ -1,0 +1,143 @@
+/**
+ * kreativrohlinge.de – Header, Navigation, Mega-Menü, Mobilmenü.
+ * Aufbau (Zeilen, Elemente, Höhen) erfolgt im WoodMart Header Builder,
+ * siehe docs/design/staging-anleitung.md, Schritt 4.
+ */
+
+/* Logo: feste Maximalhöhe, kein Layoutsprung */
+.whb-header .wd-logo img {
+	max-height: 48px;
+	width: auto;
+}
+
+@media (max-width: 1024px) {
+	.whb-header .wd-logo img { max-height: 36px; }
+}
+
+/* Top-Bar: Grafit mit grünen Akzenten (Hintergrund im Header Builder auf #1B1D1A) */
+.kr-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #FFFFFF;
+}
+
+.kr-topbar li {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.kr-topbar svg {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+	color: var(--kr-color-brand);
+}
+
+.kr-topbar a {
+	color: #FFFFFF;
+	text-decoration: none;
+}
+
+.kr-topbar a:hover,
+.kr-topbar a:focus-visible {
+	color: var(--kr-color-brand);
+}
+
+@media (max-width: 1024px) {
+	.kr-topbar { justify-content: center; }
+	.kr-topbar li:not(:first-child) { display: none; }
+}
+
+/* Hauptnavigation: ruhige Hover-Linie in Markengrün */
+.whb-header .wd-nav-main > li > a {
+	position: relative;
+}
+
+.whb-header .wd-nav-main > li > a::after {
+	content: "";
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	bottom: 6px;
+	height: 2px;
+	background-color: var(--kr-color-brand);
+	border-radius: 2px;
+	transform: scaleX(0);
+	transition: transform var(--kr-transition);
+}
+
+.whb-header .wd-nav-main > li:hover > a::after,
+.whb-header .wd-nav-main > li.current-menu-item > a::after,
+.whb-header .wd-nav-main > li > a:focus-visible::after {
+	transform: scaleX(1);
+}
+
+/* C8 – Menüpunkt „Sale“ (CSS-Klasse kr-menu-sale im Menü vergeben) */
+.kr-menu-sale > a,
+.whb-header .wd-nav-main > li.kr-menu-sale > a {
+	color: var(--kr-color-sale);
+	font-weight: 600;
+}
+
+.whb-header .wd-nav-main > li.kr-menu-sale > a::after {
+	background-color: var(--kr-color-sale);
+}
+
+/* Mega-Menü / Dropdowns: Karte mit Rundung und Schatten */
+.wd-dropdown-menu,
+.wd-dropdown {
+	border-radius: var(--kr-radius-lg);
+	box-shadow: var(--kr-shadow-card-hover);
+}
+
+.wd-dropdown-menu .wd-sub-menu li > a:hover {
+	color: var(--kr-color-primary);
+}
+
+/* Suchfeld: deutlich als Eingabe erkennbar */
+.whb-header .searchform input[type="text"] {
+	background-color: var(--kr-color-bg-alt);
+	border-color: var(--kr-color-border);
+	border-radius: var(--kr-radius);
+}
+
+.whb-header .searchform input[type="text"]:focus {
+	background-color: #FFFFFF;
+	border-color: var(--kr-color-primary);
+}
+
+/* Warenkorb-Zähler in Bastelgelb mit Grafit-Schrift */
+.whb-header .wd-cart-number,
+.whb-header .wd-tools-count {
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-secondary);
+}
+
+/* C4 – Touch-Ziele im Mobil-Header und Mobilmenü */
+@media (max-width: 1024px) {
+	.whb-header .wd-tools-element > a,
+	.wd-nav-mobile .wd-nav-opener {
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	.wd-nav-mobile > li > a {
+		min-height: 48px;
+		font-size: 16px;
+	}
+}
+
+/* Mobile Sticky-Toolbar unten: aktive/hover Farbe */
+.wd-toolbar .wd-toolbar-item a:hover,
+.wd-toolbar .wd-toolbar-item a:focus-visible {
+	color: var(--kr-color-primary);
+}

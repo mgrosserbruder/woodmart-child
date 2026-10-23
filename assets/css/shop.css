@@ -1,0 +1,151 @@
+/**
+ * kreativrohlinge.de – Shop- und Kategorieseiten, Produktkarten, Labels, Filter.
+ * Spaltenzahl, Produkte je Seite, Hover-Stil und Label-Farben werden in
+ * WoodMart → Theme Settings → Product archive / Shop gesetzt.
+ */
+
+/* Produktkarte: ruhige Karte mit Rundung, Bild auf Creme */
+.wd-product .product-wrapper {
+	border-radius: var(--kr-radius-lg);
+	transition: box-shadow var(--kr-transition);
+}
+
+.wd-product:hover .product-wrapper,
+.wd-product:focus-within .product-wrapper {
+	box-shadow: var(--kr-shadow-card);
+}
+
+.wd-product .product-element-top {
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg-alt);
+	overflow: hidden;
+}
+
+/* Produkttitel: kräftig, zwei Zeilen (Zeilenlimit in Theme Settings) */
+.wd-product .wd-entities-title {
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.wd-product .wd-entities-title a {
+	color: var(--kr-color-heading);
+}
+
+.wd-product .wd-entities-title a:hover {
+	color: var(--kr-color-primary);
+}
+
+/* Kategorie-/Meta-Zeile unter dem Titel */
+.wd-product .wd-product-cats,
+.wd-product .wd-product-cats a {
+	color: var(--kr-color-muted);
+	font-size: 13px;
+}
+
+/* Preis */
+.wd-product .price {
+	font-weight: 600;
+	color: var(--kr-color-heading);
+}
+
+.wd-product .price del,
+.single-product .summary .price del {
+	color: var(--kr-color-muted);
+	font-weight: 400;
+}
+
+.wd-product .price ins,
+.single-product .summary .price ins {
+	color: var(--kr-color-sale);
+	text-decoration: none;
+}
+
+/* Labels: kleine, abgerundete Etiketten (Farben in Theme Settings → Product labels) */
+.product-labels .product-label {
+	border-radius: var(--kr-radius-sm);
+	font-weight: 600;
+	letter-spacing: .02em;
+}
+
+/* Werkstatt-Etiketten (Attribut-Labels von WoodMart) */
+.wd-product .wd-product-attr,
+.product-labels .attribute-label {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* C6 – Kategorie-Kreise mit Marken-Ring */
+.wd-cat .wd-cat-thumb {
+	border-radius: var(--kr-radius-round);
+	transition: box-shadow var(--kr-transition);
+}
+
+.wd-cat:hover .wd-cat-thumb,
+.wd-cat:focus-within .wd-cat-thumb {
+	box-shadow: 0 0 0 4px var(--kr-color-brand);
+}
+
+.wd-cat .wd-entities-title {
+	font-weight: 600;
+}
+
+/* Unterkategorien im Seitentitel als Chips */
+.wd-nav-product-cat > li > a {
+	border: 1px solid var(--kr-color-border);
+	border-radius: 999px;
+	background-color: #FFFFFF;
+	transition: border-color var(--kr-transition), color var(--kr-transition);
+}
+
+.wd-nav-product-cat > li > a:hover,
+.wd-nav-product-cat > li.wd-active > a {
+	border-color: var(--kr-color-primary);
+	color: var(--kr-color-primary);
+}
+
+/* Kategoriebeschreibung: gut lesbare Zeilenlänge */
+.term-description,
+.wd-shop-desc {
+	max-width: 80ch;
+	color: var(--kr-color-text);
+}
+
+/* Filter-Seitenleiste */
+.sidebar-container .widget-title,
+.wd-sidebar .widget-title {
+	font-size: 16px;
+	color: var(--kr-color-heading);
+}
+
+.sidebar-container .widget + .widget {
+	border-top: 1px solid var(--kr-color-border);
+}
+
+.wd-filter-search input,
+.wd-swatches-filter .wd-swatch {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* Aktive Filter als Chips */
+.wd-active-filters .widget_layered_nav_filters ul li a,
+.woocommerce-widget-layered-nav-filters li a {
+	border-radius: 999px;
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+}
+
+/* Mobiler Filter-Button gut sichtbar */
+.wd-sidebar-opener,
+.wd-show-sidebar-btn {
+	min-height: 44px;
+}
+
+/* Paginierung */
+.woocommerce-pagination .page-numbers li .current {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+	border-radius: var(--kr-radius-sm);
+}
+
+.woocommerce-pagination .page-numbers li a {
+	border-radius: var(--kr-radius-sm);
+}

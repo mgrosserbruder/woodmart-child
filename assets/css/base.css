@@ -1,0 +1,161 @@
+/**
+ * kreativrohlinge.de – Basis: Design-Tokens, Typografie-Feinschliff, Fokus, Buttons, Meldungen.
+ * Quelle der Werte: docs/design/design-tokens.md (C1, C2 aus dem Designkonzept).
+ * Farben für Primär-/Sekundärfarbe, Schriften und Shop-Buttons werden in
+ * WoodMart → Theme Settings gesetzt; diese Datei ergänzt nur, was dort fehlt.
+ */
+
+/* C1 – Tokens */
+:root {
+	--kr-color-primary: #37731A;
+	--kr-color-primary-hover: #2B5A14;
+	--kr-color-brand: #81D742;
+	--kr-color-brand-tint: #EEF6E6;
+	--kr-color-secondary: #1B1D1A;
+	--kr-color-cta: #F8BD18;
+	--kr-color-cta-hover: #EDAD17;
+	--kr-color-heading: #1B1D1A;
+	--kr-color-text: #4A4F47;
+	--kr-color-muted: #6B7068;
+	--kr-color-bg: #FFFFFF;
+	--kr-color-bg-alt: #F7F5F0;
+	--kr-color-border: #E4E1D8;
+	--kr-color-sale: #C62828;
+	--kr-color-new: #1E6B5C;
+	--kr-color-footer-text: #D9D6CE;
+
+	--kr-radius-sm: 6px;
+	--kr-radius: 12px;
+	--kr-radius-lg: 16px;
+	--kr-radius-round: 50%;
+
+	--kr-space-section: 80px;
+	--kr-shadow-card: 0 1px 2px rgba(27, 29, 26, .06), 0 8px 24px rgba(27, 29, 26, .06);
+	--kr-shadow-card-hover: 0 2px 4px rgba(27, 29, 26, .08), 0 14px 32px rgba(27, 29, 26, .10);
+	--kr-transition: .2s ease;
+}
+
+@media (max-width: 1024px) {
+	:root { --kr-space-section: 56px; }
+}
+
+@media (max-width: 576px) {
+	:root { --kr-space-section: 40px; }
+}
+
+/* C2 – Sichtbarer Tastaturfokus */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--kr-color-primary);
+	outline-offset: 2px;
+}
+
+/* Eigene Bausteine immer mit border-box (unabhängig vom Kontext, z. B. HTML-Blöcke) */
+[class^="kr-"],
+[class*=" kr-"],
+[class^="kr-"] *,
+[class*=" kr-"] * {
+	box-sizing: border-box;
+}
+
+/* Lesbarkeit: Fließtext mobil nie kleiner als 16 px */
+body {
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 768px) {
+	body { font-size: 16px; }
+}
+
+/* Textmarkierung in Markenfarbe */
+::selection {
+	background-color: var(--kr-color-brand);
+	color: var(--kr-color-secondary);
+}
+
+/* Buttons: ohne Großschreibung, gleichmäßige Höhe und Touch-Ziel */
+.btn,
+.button,
+button.button,
+.wd-btn {
+	text-transform: none;
+	letter-spacing: 0;
+	min-height: 44px;
+	transition: background-color var(--kr-transition), color var(--kr-transition), box-shadow var(--kr-transition);
+}
+
+/* Kauf-Buttons (Bastelgelb) – Schrift immer Grafit, nie Weiß */
+.single_add_to_cart_button,
+.add_to_cart_button,
+.checkout-button,
+#place_order {
+	color: var(--kr-color-secondary);
+}
+
+/* Formularfelder */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="search"],
+input[type="password"],
+select,
+textarea {
+	border-color: var(--kr-color-border);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--kr-color-primary);
+}
+
+/* Meldungen (Fehler-Farben sind in WoodMart nicht einstellbar) */
+.woocommerce-error,
+.wc-block-components-notice-banner.is-error {
+	background-color: #FDECEA;
+	color: #8C1D18;
+	border-radius: var(--kr-radius);
+}
+
+.woocommerce-error a,
+.woocommerce-error strong {
+	color: #8C1D18;
+}
+
+/* Seitentitel ruhig: Creme-Fläche statt Signalgrün (Farbe zusätzlich in Theme Settings → Page title) */
+.page-title {
+	border-bottom: 1px solid var(--kr-color-border);
+}
+
+/* Breadcrumbs dezent */
+.wd-breadcrumbs,
+.woocommerce-breadcrumb {
+	color: var(--kr-color-muted);
+	font-size: 14px;
+}
+
+/* Hilfsklasse: nur für Screenreader */
+.kr-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Bewegung reduzieren, wenn vom System gewünscht */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: .01ms !important;
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+	}
+}

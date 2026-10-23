@@ -10,6 +10,34 @@ function woodmart_child_enqueue_styles() {
 }
 add_action( 'wp_enqueue_scripts', 'woodmart_child_enqueue_styles', 10010 );
 
+/**
+ * kreativrohlinge.de – Design-Module aus assets/css/ laden.
+ * Reihenfolge: base (Tokens) zuerst, danach die Bereiche. Versionsnummer = Änderungszeit,
+ * damit Browser-Caches nach dem Einspielen neuer Dateien automatisch erneuert werden.
+ */
+function kr_enqueue_design_assets() {
+	$dir = get_stylesheet_directory();
+	$uri = get_stylesheet_directory_uri();
+
+	$modules = array( 'base', 'header', 'home', 'shop', 'product', 'footer' );
+	$deps    = array( 'child-style' );
+
+	foreach ( $modules as $module ) {
+		$file = '/assets/css/' . $module . '.css';
+		if ( ! file_exists( $dir . $file ) ) {
+			continue;
+		}
+		wp_enqueue_style( 'kr-' . $module, $uri . $file, $deps, filemtime( $dir . $file ) );
+		$deps = array( 'kr-base' );
+	}
+
+	$js = '/assets/js/footer.js';
+	if ( file_exists( $dir . $js ) ) {
+		wp_enqueue_script( 'kr-footer', $uri . $js, array(), filemtime( $dir . $js ), true );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'kr_enqueue_design_assets', 10020 );
+
 // Mindestbestellwert 40 €
 add_action('woocommerce_checkout_process', 'mindestbestellwert_pruefen');
 add_action('woocommerce_before_cart_contents', 'mindestbestellwert_pruefen');
