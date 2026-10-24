@@ -363,6 +363,139 @@
 	.kr-entry__body { padding: 16px 18px; }
 }
 
+/* H4 – Kategorieübersicht „Unser Sortiment“ (03-kategorien.html, Struktur PR #6)
+   4 Spalten bis 769 px, darunter 2. Ganze Kachel-Kopfzeile ist ein Link,
+   Unterkategorien sind eigene Links (keine verschachtelten Links). */
+.kr-cats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-cat {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg);
+	transition: border-color var(--kr-transition), box-shadow var(--kr-transition);
+}
+
+.kr-cat:hover,
+.kr-cat:focus-within {
+	border-color: var(--kr-color-brand);
+	box-shadow: var(--kr-shadow-card-hover);
+}
+
+.kr-cat__main {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 56px;
+	color: var(--kr-color-heading);
+	text-decoration: none;
+}
+
+.kr-cat__icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: var(--kr-radius-round);
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+	transition: background-color var(--kr-transition), color var(--kr-transition);
+}
+
+.kr-cat__icon svg { display: block; }
+
+.kr-cat__name {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.3;
+	hyphens: auto;
+}
+
+.kr-cat__main:hover,
+.kr-cat__main:focus-visible { color: var(--kr-color-primary); }
+
+.kr-cat__main:hover .kr-cat__icon,
+.kr-cat__main:focus-visible .kr-cat__icon {
+	background-color: var(--kr-color-primary);
+	color: #FFFFFF;
+}
+
+.kr-cat__subs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kr-cat__subs li { margin: 0; }
+
+.kr-cat__subs a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background-color: var(--kr-color-bg-alt);
+	font-size: 14px;
+	line-height: 1.3;
+	color: var(--kr-color-text);
+	text-decoration: none;
+	transition: background-color var(--kr-transition), color var(--kr-transition);
+}
+
+.kr-cat__subs a:hover,
+.kr-cat__subs a:focus-visible {
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+}
+
+.kr-cat__note {
+	margin: 0;
+	font-size: 14px;
+	color: var(--kr-color-muted);
+}
+
+@media (max-width: 1024px) {
+	.kr-cats { gap: 14px; }
+	.kr-cat { padding: 16px; }
+	.kr-cat__main {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
+	.kr-cat__icon { width: 48px; height: 48px; }
+	.kr-cat__name { font-size: 16px; }
+	/* Touch-Ziele */
+	.kr-cat__subs a { min-height: 44px; }
+}
+
+@media (max-width: 768px) {
+	.kr-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+	.kr-cat { padding: 14px; gap: 10px; }
+}
+
+@media (max-width: 576px) {
+	/* mobil nur zwei Schnelllinks je Kachel, der Rest liegt eine Ebene tiefer */
+	.kr-cat__subs li:nth-child(n+3) { display: none; }
+	.kr-cat__subs a { padding: 4px 10px; font-size: 14px; }
+	.kr-cat__note { display: none; }
+}
+
 /* H6 – Inspiration „Vorher → Nachher“ */
 .kr-beforeafter {
 	display: grid;
@@ -466,9 +599,6 @@
 
 /* Elementor-Startseite (Seite 1055): Verbindungen zwischen den Bausteinen */
 .kr-usps--after-hero { margin-top: 16px; }
-.kr-cat-links { margin: -8px 0 24px; }
-.kr-cat-links a { color: inherit; text-decoration: none; }
-.kr-cat-links li:hover { border-color: var(--kr-color-primary); }
 .kr-hero__media img { object-position: center; }
 .kr-b2b__text { margin: 0; max-width: 60ch; }
 #kr-gewerbe { scroll-margin-top: 100px; }
