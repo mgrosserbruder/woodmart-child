@@ -182,23 +182,76 @@ textarea:focus {
 	color: #8C1D18;
 }
 
-/* Seitentitel ruhig: Leinen-Fläche mit dunkler Schrift statt Signalgrün
-   (überschreibt title-background aus den Theme Settings) */
-.page-title,
-.wd-page-title {
-	background-color: var(--kr-color-bg-alt);
+/* Seitentitel (Kategorien, Shop, Seiten): warmes Creme statt WoodMart-Grün (#81D742 aus den Theme Settings).
+   WoodMart 8 malt Farbe/Bild auf .wd-page-title-bg; das Farbschema „hell“ färbt die Schrift weiß –
+   deshalb Fläche, Hintergrund-Ebene und Schrift zentral setzen (gilt für alle Unterseiten). */
+html body .wd-page-title,
+html body .page-title {
+	--kr-title-bg: #F7F2EC;
+	--kr-title-text: #3B2418;
+	--kr-title-akzent: #A15B36;
+	background-color: var(--kr-title-bg);
+	background-image: none;
 	border-bottom: 1px solid var(--kr-color-border);
+	padding-block: 32px 28px;
+	color: var(--kr-title-text);
 }
 
-.page-title .entry-title,
-.page-title .title,
-.wd-page-title .entry-title,
-.wd-page-title .title,
-.page-title .wd-breadcrumbs,
-.page-title .wd-breadcrumbs a,
-.page-title .woocommerce-breadcrumb,
-.page-title .woocommerce-breadcrumb a {
-	color: var(--kr-color-heading);
+html body .wd-page-title .wd-page-title-bg,
+html body .page-title .wd-page-title-bg {
+	background-color: var(--kr-title-bg);
+	background-image: none;
+}
+
+html body .wd-page-title :is(h1, .title, .entry-title, .wd-page-title-text),
+html body .page-title :is(h1, .title, .entry-title) {
+	color: var(--kr-title-text);
+	font-size: clamp(26px, 2.6vw, 36px);
+	line-height: 1.2;
+	margin-bottom: 6px;
+}
+
+/* Brotkrumen und Unterkategorien im Titel: ruhig, Kupfer nur als Akzent */
+html body .wd-page-title :is(.wd-breadcrumbs, .woocommerce-breadcrumb, .yoast-breadcrumb, .rank-math-breadcrumb),
+html body .wd-page-title :is(.wd-breadcrumbs, .woocommerce-breadcrumb) a {
+	color: #6F635A;
+	font-size: 14px;
+}
+
+html body .wd-page-title :is(.wd-breadcrumbs, .woocommerce-breadcrumb) a:hover,
+html body .wd-page-title .wd-nav-product-cat > li > a:hover,
+html body .wd-page-title .wd-nav-product-cat > li.wd-active > a {
+	color: var(--kr-title-akzent);
+}
+
+html body .wd-page-title .wd-nav-product-cat > li > a {
+	color: var(--kr-title-text);
+	background-color: #FFFFFF;
+	border-color: var(--kr-color-border);
+}
+
+html body .wd-page-title .wd-nav-product-cat > li.wd-active > a {
+	border-color: var(--kr-title-akzent);
+}
+
+/* „Zurück“-Pfeil und Zählerreste der Kategorie-Navigation im Titel */
+html body .wd-page-title .wd-back-btn > a,
+html body .wd-page-title .wd-back-btn > a::before {
+	color: var(--kr-title-text);
+}
+
+@media (max-width: 768px) {
+	html body .wd-page-title,
+	html body .page-title {
+		padding-block: 20px 18px;
+	}
+}
+
+/* Kein horizontales Verrutschen: Off-Canvas-Leisten (Konto, Warenkorb) ragten wenige Pixel
+   über den rechten Rand. „clip“ statt „hidden“, damit der Sticky-Header weiter funktioniert. */
+html,
+body {
+	overflow-x: clip;
 }
 
 /* Breadcrumbs dezent */
