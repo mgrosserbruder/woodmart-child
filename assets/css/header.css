@@ -648,3 +648,98 @@ html body .whb-header .wd-header-cart.wd-tools-element[class*="wd-design-7"] > a
 	background-color: #FFFFFF;
 	color: var(--kr-color-cta);
 }
+
+/* =========================================================================
+   Dropdowns der Hauptnavigation (alle Hauptkategorien, Header-Zeile unten)
+   Das Menü ist WoodMarts „secondary nav“ – frühere Regeln für .wd-nav-main griffen dort
+   nicht, daher kam das helle WoodMart-Grau. Gilt für Desktop (Hover-Menüs ab 1025 px).
+   ========================================================================= */
+@media (min-width: 1025px) {
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu.wd-design-default {
+		--sub-menu-color: var(--kr-color-heading);
+		--sub-menu-color-hover: var(--kr-color-primary);
+		width: 260px;
+		margin-top: 0;
+		padding: 10px;
+		border: 1px solid var(--kr-color-border);
+		border-top: 3px solid var(--kr-color-brand);
+		border-radius: 0 0 var(--kr-radius) var(--kr-radius);
+		background-color: #FFFFFF;
+		box-shadow: 0 12px 28px rgba(59, 35, 20, .10), 0 2px 6px rgba(59, 35, 20, .06);
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu > .container {
+		padding: 0;
+		max-width: none;
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu {
+		display: grid;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li {
+		margin: 0;
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: 38px;
+		padding: 8px 14px 8px 16px;
+		border-radius: var(--kr-radius-sm);
+		font-size: 14.5px;
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--kr-color-heading);
+		white-space: normal;
+		transition: background-color var(--kr-transition), color var(--kr-transition), padding var(--kr-transition);
+	}
+
+	/* Kupfer-Strich links erscheint beim Darüberfahren */
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a::before {
+		content: "";
+		position: absolute;
+		left: 6px;
+		top: 50%;
+		width: 3px;
+		height: 0;
+		border-radius: 2px;
+		background-color: var(--kr-color-cta);
+		transform: translateY(-50%);
+		transition: height var(--kr-transition);
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a:hover,
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a:focus-visible,
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li.current-menu-item > a {
+		background-color: var(--kr-color-bg-alt);
+		color: var(--kr-color-cta);
+		padding-left: 20px;
+	}
+
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a:hover::before,
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li > a:focus-visible::before,
+	html body .whb-header .wd-nav > li > .wd-dropdown-menu .wd-sub-menu > li.current-menu-item > a::before {
+		height: 18px;
+	}
+
+	/* Bekleidung (10 Unterpunkte): zwei saubere Spalten à 5, Trennlinie dazwischen */
+	html body .whb-header .wd-nav > li.kr-menu-cols > .wd-dropdown-menu.wd-design-default {
+		width: 500px;
+	}
+
+	html body .whb-header .wd-nav > li.kr-menu-cols > .wd-dropdown-menu .wd-sub-menu {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: repeat(5, auto);
+		grid-auto-flow: column;
+		column-gap: 10px;
+		background-image: linear-gradient(var(--kr-color-border), var(--kr-color-border));
+		background-size: 1px calc(100% - 12px);
+		background-position: center;
+		background-repeat: no-repeat;
+	}
+}

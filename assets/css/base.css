@@ -285,3 +285,31 @@ body {
 		scroll-behavior: auto !important;
 	}
 }
+
+/* Restliche WoodMart-Standardfarben aus den Theme Settings (grüne/türkise Labels, schwarzer
+   „Jetzt kaufen“-Knopf, schwarze Slider-Pfeile) mit höherer Spezifität auf die Markenfarben. */
+html body .product-labels .product-label.onsale { background-color: var(--kr-color-sale); color: #FFFFFF; }
+html body .product-labels .product-label.new { background-color: var(--kr-color-new); color: #FFFFFF; }
+html body .product-labels .product-label.featured { background-color: var(--kr-color-secondary); color: #FFFFFF; }
+
+/* „Jetzt kaufen“ bleibt Kontur-Knopf (product.css), WoodMarts schwarze Fläche wird entfernt */
+html body .btn.wd-buy-now-btn {
+	background: transparent;
+	color: var(--kr-color-secondary);
+}
+
+html body .btn.wd-buy-now-btn:hover {
+	background: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+html body .wd-nav-arrows {
+	--wd-arrow-color: var(--kr-color-heading);
+	--wd-arrow-color-hover: #FFFFFF;
+	--wd-arrow-bg-hover: var(--kr-color-cta);
+}
+
+html body .wd-nav-scroll {
+	--wd-nscroll-drag-bg: var(--kr-color-brand);
+	--wd-nscroll-drag-bg-hover: var(--kr-color-cta);
+}
