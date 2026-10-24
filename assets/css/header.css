@@ -421,36 +421,37 @@
 	}
 
 	.whb-header .whb-header-bottom .wd-header-main-nav,
-	.whb-header .whb-header-bottom .wd-header-nav {
+	.whb-header .whb-header-bottom .wd-header-nav,
+	.whb-header .whb-header-bottom .wd-header-secondary-nav {
 		flex: 1 1 auto;
 	}
 
-	.whb-header .whb-header-bottom .wd-nav-main {
+	.whb-header .whb-header-bottom .wd-nav {
 		justify-content: center;
 	}
 
-	.whb-header .whb-header-bottom .wd-nav-main > li > a {
+	.whb-header .whb-header-bottom .wd-nav > li > a {
 		height: 52px;
 		font-size: 15px;
 		font-weight: 500;
 		color: var(--kr-color-heading);
 	}
 
-	.whb-header .whb-header-bottom .wd-nav-main > li > a::after {
+	.whb-header .whb-header-bottom .wd-nav > li > a::after {
 		bottom: 0;
 		height: 3px;
 		border-radius: 3px 3px 0 0;
 		background-color: var(--kr-color-cta);
 	}
 
-	.whb-header .whb-header-bottom .wd-nav-main > li:hover > a,
-	.whb-header .whb-header-bottom .wd-nav-main > li.current-menu-item > a,
-	.whb-header .whb-header-bottom .wd-nav-main > li.current-menu-ancestor > a {
+	.whb-header .whb-header-bottom .wd-nav > li:hover > a,
+	.whb-header .whb-header-bottom .wd-nav > li.current-menu-item > a,
+	.whb-header .whb-header-bottom .wd-nav > li.current-menu-ancestor > a {
 		color: var(--kr-color-primary);
 	}
 
 	/* feine Trenner zwischen den Kategorien */
-	.whb-header .whb-header-bottom .wd-nav-main > li + li > a::before {
+	.whb-header .whb-header-bottom .wd-nav > li + li > a::before {
 		content: "";
 		position: absolute;
 		left: 0;
@@ -514,4 +515,128 @@
 
 @media (max-width: 1024px) {
 	.home .main-page-wrapper { padding-top: 8px; }
+}
+
+
+/* ==========================================================================
+   1.2.3 – Korrekturen nach der Sichtprüfung auf Staging (echtes Markup)
+   ========================================================================== */
+
+/* Navigationszeile: WoodMart-Element „Secondary menu“ (.wd-nav-secondary) – gleiche Gestaltung */
+@media (min-width: 1025px) {
+	.whb-header .whb-header-bottom .wd-nav > li > a {
+		position: relative;
+		padding-inline: clamp(10px, 1vw, 16px);
+		white-space: nowrap;
+	}
+
+	.whb-header .whb-header-bottom .wd-nav > li > a::after {
+		content: "";
+		position: absolute;
+		left: clamp(10px, 1vw, 16px);
+		right: clamp(10px, 1vw, 16px);
+		transform: scaleX(0);
+		transition: transform var(--kr-transition);
+	}
+
+	.whb-header .whb-header-bottom .wd-nav > li:hover > a::after,
+	.whb-header .whb-header-bottom .wd-nav > li.current-menu-item > a::after,
+	.whb-header .whb-header-bottom .wd-nav > li.current-menu-ancestor > a::after,
+	.whb-header .whb-header-bottom .wd-nav > li > a:focus-visible::after {
+		transform: scaleX(1);
+	}
+
+	.whb-header .whb-header-bottom .wd-nav > li > .wd-dropdown-menu.wd-design-default {
+		width: 280px;
+		padding: 12px 0;
+	}
+
+	.whb-header .whb-header-bottom .wd-nav > li.kr-menu-cols > .wd-dropdown-menu.wd-design-default {
+		width: 520px;
+	}
+
+	.whb-header .whb-header-bottom .wd-nav > li.kr-menu-cols > .wd-dropdown-menu .wd-sub-menu {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Suche: Das WoodMart-Suchsymbol (Vollbildsuche) erscheint als breite Suchleiste.
+   Klick öffnet weiterhin die WoodMart-Vollbildsuche – keine Änderung im Header Builder nötig. */
+@media (min-width: 1025px) {
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon {
+		flex: 1 1 auto;
+		max-width: 640px;
+		margin-inline: auto;
+	}
+
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon > a {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 12px;
+		width: 100%;
+		height: 48px;
+		padding-inline: 20px 6px;
+		border: 1px solid var(--kr-color-border);
+		border-radius: 999px;
+		background-color: var(--kr-color-bg-alt);
+		color: var(--kr-color-muted);
+		transition: border-color var(--kr-transition), background-color var(--kr-transition);
+	}
+
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon > a::after {
+		content: "Rohling, Material oder Artikelnummer suchen …";
+		order: 1;
+		flex: 1 1 auto;
+		font-size: 15px;
+		font-weight: 400;
+		color: var(--kr-color-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon .wd-tools-icon {
+		order: 2;
+		display: grid;
+		place-items: center;
+		flex: 0 0 38px;
+		width: 38px;
+		height: 38px;
+		border-radius: 999px;
+		background-color: var(--kr-color-cta);
+		color: var(--kr-color-cta-text);
+	}
+
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon > a:hover,
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon > a:focus-visible {
+		border-color: var(--kr-color-primary);
+		background-color: #FFFFFF;
+	}
+
+	.whb-header .whb-col-center .wd-header-search.wd-style-icon .wd-tools-text {
+		display: none;
+	}
+}
+
+/* Warenkorb (WoodMart „Design 7“): Kupfer-Fläche statt Schwarz */
+.whb-header .wd-header-cart.wd-design-7 .wd-tools-inner {
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+	border-radius: 999px;
+}
+
+.whb-header .wd-header-cart.wd-design-7 .wd-tools-inner .amount,
+.whb-header .wd-header-cart.wd-design-7 .wd-tools-inner .wd-tools-icon {
+	color: var(--kr-color-cta-text);
+}
+
+.whb-header .wd-header-cart.wd-design-7:hover .wd-tools-inner {
+	background-color: var(--kr-color-cta-hover);
+}
+
+.whb-header .wd-header-cart.wd-design-7 .wd-cart-number {
+	background-color: #FFFFFF;
+	color: var(--kr-color-cta);
 }

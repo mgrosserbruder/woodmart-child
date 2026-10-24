@@ -38,8 +38,11 @@
 }
 
 /* WoodMart-Farbvariablen auf die Markenfarben setzen – überschreibt die grünen/gelben
-   Werte aus den Theme Settings, ohne dass dort etwas geändert werden muss. */
-:root {
+   Werte aus den Theme Settings, ohne dass dort etwas geändert werden muss.
+   html:root (statt :root) hat eine höhere Spezifität und gewinnt auch dann, wenn WoodMart
+   seine Einstellungs-Variablen erst nach dem Child-Theme ausgibt. */
+html:root,
+html:root body {
 	--wd-primary-color: var(--kr-color-primary);
 	--wd-alternative-color: var(--kr-color-secondary);
 	--wd-link-color: var(--kr-color-primary);
@@ -56,6 +59,30 @@
 	--btn-accented-bgcolor-hover: var(--kr-color-cta-hover);
 	--btn-accented-color: var(--kr-color-cta-text);
 	--btn-accented-color-hover: var(--kr-color-cta-text);
+	--btn-accented-brd-color: var(--kr-color-cta);
+	--btn-accented-brd-color-hover: var(--kr-color-cta-hover);
+	--btn-shop-bgcolor: var(--kr-color-cta);
+	--btn-shop-bgcolor-hover: var(--kr-color-cta-hover);
+	--btn-shop-color: var(--kr-color-cta-text);
+	--btn-shop-color-hover: var(--kr-color-cta-text);
+}
+
+/* Gelbe Restflächen aus den Theme Settings: Kommentar-/Bewertungsknopf, Warenkorb-Symbole der Produktkarten */
+#respond .form-submit .submit,
+.comment-form .submit,
+.wd-add-btn-replace .add-to-cart-loop,
+.wd-add-btn .add-to-cart-loop {
+	background-color: var(--kr-color-cta);
+	border-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+}
+
+#respond .form-submit .submit:hover,
+.wd-add-btn-replace .add-to-cart-loop:hover,
+.wd-add-btn .add-to-cart-loop:hover {
+	background-color: var(--kr-color-cta-hover);
+	border-color: var(--kr-color-cta-hover);
+	color: var(--kr-color-cta-text);
 }
 
 @media (max-width: 1024px) {
