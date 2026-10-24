@@ -4,18 +4,20 @@
  * siehe docs/design/staging-anleitung.md, Schritt 4.
  */
 
-/* Logo: feste Maximalhöhe, kein Layoutsprung (Schriftlogo braucht Breite, nicht Höhe) */
+/* Logo: Header-Variante des Logos (Schriftzug, transparent, 3,66 : 1 – Mediathek-ID 108469).
+   Höhe bestimmt die Lesbarkeit; WoodMart begrenzt die Breite über die Logo-Einstellung (max-width). */
 .whb-header .wd-logo img {
-	max-height: 56px;
+	height: 72px;
+	max-height: none;
 	width: auto;
 }
 
 @media (max-width: 1024px) {
-	.whb-header .wd-logo img { max-height: 40px; }
+	.whb-header .wd-logo img { height: 48px; }
 }
 
 @media (max-width: 576px) {
-	.whb-header .wd-logo img { max-height: 34px; max-width: 170px; }
+	.whb-header .wd-logo img { height: 40px; max-width: 58vw; object-fit: contain; }
 }
 
 /* Top-Bar: Dunkelbraun mit Kupfer-Akzenten (Hintergrund per CSS, unabhängig vom Header Builder) */
@@ -295,4 +297,221 @@
 .wd-toolbar .wd-toolbar-item a:hover,
 .wd-toolbar .wd-toolbar-item a:focus-visible {
 	color: var(--kr-color-primary);
+}
+
+
+/* ==========================================================================
+   Header-Design 1.2.2 – Aufbau wie der ursprüngliche WoodMart-Header:
+   Zeile 1 (weiß): Logo | breite Suche | Konto · Merkliste · Warenkorb
+   Zeile 2 (Leinen): Hauptkategorien mit Kupfer-Akzenten
+   ========================================================================== */
+
+/* Zeile 1 */
+.whb-header .whb-general-header {
+	background-color: var(--kr-color-bg);
+	border-bottom: 0;
+}
+
+@media (min-width: 1025px) {
+	.whb-header .whb-general-header .whb-flex-row,
+	.whb-header .whb-general-header .whb-general-header-inner {
+		height: 96px;
+		max-height: 96px;
+		gap: 32px;
+	}
+
+	.whb-header .whb-general-header .whb-col-center {
+		flex: 1 1 auto;
+		justify-content: center;
+	}
+}
+
+/* Suche: breit, mittig, ruhige Leinen-Fläche, Kupfer beim Fokus */
+.whb-header .wd-header-search-form,
+.whb-header .wd-search-form.wd-header-search-form {
+	width: 100%;
+	max-width: 680px;
+	margin-inline: auto;
+}
+
+.whb-header .wd-header-search-form .searchform {
+	position: relative;
+}
+
+.whb-header .wd-header-search-form .searchform input[type="text"],
+.whb-header .wd-header-search-form .searchform input.s {
+	height: 48px;
+	padding-inline: 20px 56px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: 999px;
+	background-color: var(--kr-color-bg-alt);
+	color: var(--kr-color-heading);
+	font-size: 15px;
+}
+
+.whb-header .wd-header-search-form .searchform input[type="text"]::placeholder {
+	color: var(--kr-color-muted);
+}
+
+.whb-header .wd-header-search-form .searchform input[type="text"]:focus {
+	background-color: #FFFFFF;
+	border-color: var(--kr-color-primary);
+	box-shadow: 0 0 0 3px var(--kr-color-brand-tint);
+	outline: none;
+}
+
+.whb-header .wd-header-search-form .searchsubmit {
+	right: 4px;
+	width: 40px;
+	height: 40px;
+	top: 4px;
+	border-radius: 999px;
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+}
+
+.whb-header .wd-header-search-form .searchsubmit:hover {
+	background-color: var(--kr-color-cta-hover);
+}
+
+/* Kategorie-Auswahl in der Suche dezent */
+.whb-header .wd-header-search-form .wd-search-cat > a {
+	color: var(--kr-color-text);
+	border-inline-start-color: var(--kr-color-border);
+}
+
+/* Rechts: Konto, Merkliste, Warenkorb sauber in einer Reihe */
+.whb-header .whb-col-right {
+	gap: 8px;
+}
+
+.whb-header .wd-header-my-account,
+.whb-header .wd-header-wishlist,
+.whb-header .wd-header-cart {
+	padding-inline: 6px;
+}
+
+.whb-header .wd-tools-element .wd-tools-icon {
+	font-size: 22px;
+}
+
+.whb-header .wd-tools-element .wd-tools-text {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--kr-color-heading);
+}
+
+.whb-header .wd-header-cart .wd-cart-subtotal .amount {
+	color: var(--kr-color-heading);
+	font-weight: 600;
+}
+
+/* Zeile 2: Navigationszeile in Leinen mit Kupfer-Akzenten */
+.whb-header .whb-header-bottom {
+	background-color: var(--kr-color-bg-alt);
+	border-top: 1px solid var(--kr-color-border);
+	border-bottom: 1px solid var(--kr-color-border);
+}
+
+@media (min-width: 1025px) {
+	.whb-header .whb-header-bottom .whb-flex-row,
+	.whb-header .whb-header-bottom .whb-header-bottom-inner {
+		height: 52px;
+		max-height: 52px;
+	}
+
+	.whb-header .whb-header-bottom .wd-header-main-nav,
+	.whb-header .whb-header-bottom .wd-header-nav {
+		flex: 1 1 auto;
+	}
+
+	.whb-header .whb-header-bottom .wd-nav-main {
+		justify-content: center;
+	}
+
+	.whb-header .whb-header-bottom .wd-nav-main > li > a {
+		height: 52px;
+		font-size: 15px;
+		font-weight: 500;
+		color: var(--kr-color-heading);
+	}
+
+	.whb-header .whb-header-bottom .wd-nav-main > li > a::after {
+		bottom: 0;
+		height: 3px;
+		border-radius: 3px 3px 0 0;
+		background-color: var(--kr-color-cta);
+	}
+
+	.whb-header .whb-header-bottom .wd-nav-main > li:hover > a,
+	.whb-header .whb-header-bottom .wd-nav-main > li.current-menu-item > a,
+	.whb-header .whb-header-bottom .wd-nav-main > li.current-menu-ancestor > a {
+		color: var(--kr-color-primary);
+	}
+
+	/* feine Trenner zwischen den Kategorien */
+	.whb-header .whb-header-bottom .wd-nav-main > li + li > a::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 1px;
+		height: 16px;
+		transform: translateY(-50%);
+		background-color: var(--kr-color-border);
+	}
+}
+
+/* Sticky-Header: kompakter, Schatten statt Linie */
+.whb-sticked .whb-general-header .whb-flex-row,
+.whb-sticked .whb-general-header .whb-general-header-inner {
+	height: 72px;
+	max-height: 72px;
+}
+
+.whb-sticked .wd-logo img {
+	height: 48px;
+}
+
+.whb-header.whb-sticked {
+	box-shadow: var(--kr-shadow-card);
+}
+
+/* Mobil (≤ 1024 px): Burger links, Logo mittig, Warenkorb rechts; Suche als eigene Zeile */
+@media (max-width: 1024px) {
+	.whb-header .whb-general-header .whb-flex-row {
+		height: 68px;
+		max-height: 68px;
+	}
+
+	.whb-header .whb-col-mobile .wd-tools-element .wd-tools-icon {
+		font-size: 24px;
+	}
+
+	.whb-header .whb-header-bottom {
+		border-top: 0;
+	}
+
+	.whb-header .whb-header-bottom .wd-header-search-form-mobile input[type="text"],
+	.whb-header .wd-header-search-form-mobile .searchform input[type="text"] {
+		height: 44px;
+		border-radius: 999px;
+		background-color: #FFFFFF;
+		border-color: var(--kr-color-border);
+	}
+}
+
+/* Weniger Abstand zwischen Header und Startseiten-Banner */
+.home .main-page-wrapper,
+.home .wd-page-content > .main-page-wrapper {
+	padding-top: 16px;
+}
+
+.home .site-content.page-content,
+.home .wd-content-layout {
+	padding-top: 0;
+}
+
+@media (max-width: 1024px) {
+	.home .main-page-wrapper { padding-top: 8px; }
 }
