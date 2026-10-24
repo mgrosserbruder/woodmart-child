@@ -620,7 +620,15 @@
 	}
 }
 
-/* Warenkorb (WoodMart „Design 7“): Kupfer-Fläche statt Schwarz */
+/* Warenkorb (WoodMart „Design 7“): Kupfer-Fläche statt Schwarz.
+   WoodMart färbt die Fläche über --wd-primary-color; der Header Builder setzt dafür eine eigene
+   Farbe am Element – deshalb Variable UND Fläche mit erhöhter Spezifität setzen. */
+html body .whb-header .wd-header-cart.wd-tools-element[class*="wd-design-7"] {
+	--wd-primary-color: var(--kr-color-cta);
+}
+
+html body .whb-header .wd-header-cart.wd-tools-element[class*="wd-design-7"] > a > .wd-tools-inner,
+html body .whb-header .wd-header-cart.wd-tools-element[class*="wd-design-7"] > a > .wd-tools-icon,
 .whb-header .wd-header-cart.wd-design-7 .wd-tools-inner {
 	background-color: var(--kr-color-cta);
 	color: var(--kr-color-cta-text);
