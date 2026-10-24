@@ -1,11 +1,400 @@
 /**
  * kreativrohlinge.de – Shop- und Kategorieseiten, Produktkarten, Labels, Filter.
- * Spaltenzahl, Produkte je Seite, Hover-Stil und Label-Farben werden in
- * WoodMart → Theme Settings → Product archive / Shop gesetzt.
+ * Spaltenzahl (4 / 3 / 2), Rasterabstände (20 / 20 / 10), Produkte je Seite, Hover-Stil,
+ * Unterkategorien im Seitentitel und mobiler Filter-Button werden in
+ * WoodMart → Theme Settings → Product archive / Shop gesetzt (siehe
+ * docs/design/produktseiten-kategorien.md). Diese Datei regelt nur die Darstellung.
+ *
+ * Gliederung
+ *  1. Seitentitel und Unterkategorie-Chips
+ *  2. Kategoriebeschreibung
+ *  3. Toolbar (Ergebnisanzahl, Filter-Button, Produkte je Seite, Ansicht, Sortierung)
+ *  4. Filter-Seitenleiste (Desktop + Off-Canvas mobil) und schwebender Filter-Button
+ *  5. Produktraster
+ *  6. Produktkarte, Preis, Germanized-Pflichtangaben, Labels
+ *  7. Kategorie-Kacheln (inkl. Kacheln ohne Bild)
+ *  8. Leere Kategorie
+ *  9. Paginierung / „Mehr laden“
+ * 10. Breakpoints Tablet (≤ 1024 px) und Smartphone (≤ 576 px)
  */
 
-/* Produktkarte: ruhige Karte mit Rundung, Bild auf Creme */
+/* =========================================================================
+   1. Seitentitel und Unterkategorie-Chips
+   Fläche/Farbe des Seitentitels kommt aus base.css (Leinen + Dunkelbraun).
+   ========================================================================= */
+.page-title.title-shop,
+.wd-page-title.title-shop {
+	padding-block: 28px 24px;
+}
+
+.page-title.title-shop .entry-title,
+.page-title.title-shop .title {
+	font-weight: 600;
+	letter-spacing: -.01em;
+}
+
+/* Unterkategorien als Chips (Theme Settings → Product archive → Page title → Categories) */
+.wd-nav-product-cat {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.wd-nav-product-cat > li {
+	margin: 0;
+}
+
+.wd-nav-product-cat > li > a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 18px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: 999px;
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.3;
+	transition: border-color var(--kr-transition), color var(--kr-transition), background-color var(--kr-transition);
+}
+
+/* WoodMart-Unterstrich-Stil der Navigation im Chip nicht zusätzlich zeigen */
+.wd-nav-product-cat > li > a::after {
+	display: none;
+}
+
+.wd-nav-product-cat > li > a:hover,
+.wd-nav-product-cat > li > a:focus-visible {
+	border-color: var(--kr-color-primary);
+	color: var(--kr-color-primary);
+}
+
+.wd-nav-product-cat > li.wd-active > a,
+.wd-nav-product-cat > li.current-cat > a {
+	border-color: var(--kr-color-secondary);
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+.wd-nav-product-cat .nav-link-count,
+.wd-nav-product-cat .count {
+	color: var(--kr-color-muted);
+	font-size: 13px;
+}
+
+.wd-nav-product-cat > li.wd-active > a .nav-link-count,
+.wd-nav-product-cat > li.current-cat > a .nav-link-count {
+	color: var(--kr-color-brand-tint);
+}
+
+/* Kategorie-Icons im Chip klein halten; Platzhalterbild nie zeigen */
+.wd-nav-product-cat .category-icon {
+	width: 24px;
+	height: 24px;
+	object-fit: cover;
+	border-radius: var(--kr-radius-round);
+}
+
+.wd-nav-product-cat .category-icon[src*="woocommerce-placeholder"] {
+	display: none;
+}
+
+/* Mobil: „Kategorien“-Schalter, der die Chips aufklappt */
+.wd-btn-show-cat > a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: 999px;
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
+	font-weight: 600;
+}
+
+/* =========================================================================
+   2. Kategoriebeschreibung
+   ========================================================================= */
+.term-description,
+.wd-shop-desc {
+	max-width: 80ch;
+	margin-bottom: 24px;
+	color: var(--kr-color-text);
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+.term-description > :last-child,
+.wd-shop-desc > :last-child {
+	margin-bottom: 0;
+}
+
+/* =========================================================================
+   3. Toolbar
+   ========================================================================= */
+.shop-loop-head {
+	align-items: center;
+	gap: 12px 24px;
+	margin-bottom: 24px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--kr-color-border);
+}
+
+.wd-shop-tools {
+	align-items: center;
+	gap: 8px 20px;
+}
+
+.woocommerce-result-count {
+	margin: 0;
+	color: var(--kr-color-muted);
+	font-size: 14px;
+}
+
+/* Sortierung */
+.woocommerce-ordering select.orderby,
+.woocommerce-ordering select {
+	min-height: 44px;
+	padding: 0 40px 0 14px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.woocommerce-ordering select:hover {
+	border-color: var(--kr-color-primary);
+}
+
+/* Produkte je Seite / Ansicht (nur Desktop sichtbar – WoodMart blendet sie ≤ 1024 px aus) */
+.wd-products-per-page .per-page-title {
+	color: var(--kr-color-muted);
+	font-size: 14px;
+}
+
+.wd-products-per-page .per-page-variation {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	min-height: 32px;
+	border-radius: var(--kr-radius-sm);
+	color: var(--kr-color-text);
+	font-weight: 500;
+}
+
+.wd-products-per-page .per-page-variation:hover {
+	color: var(--kr-color-primary);
+}
+
+.wd-products-per-page .per-page-variation.current-variation {
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+}
+
+.wd-products-per-page .per-page-border {
+	border-color: var(--kr-color-border);
+}
+
+.wd-products-shop-view .shop-view {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--kr-radius-sm);
+	color: var(--kr-color-muted);
+	transition: color var(--kr-transition), background-color var(--kr-transition);
+}
+
+.wd-products-shop-view .shop-view:hover {
+	color: var(--kr-color-primary);
+}
+
+.wd-products-shop-view .shop-view.current-variation {
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+}
+
+/* Filter-Button in der Toolbar (≤ 1024 px bzw. Off-Canvas-Seitenleiste) */
+.wd-show-sidebar-btn > a,
+.wd-show-sidebar-btn .wd-tools-icon + .wd-tools-text,
+.wd-show-sidebar-btn > span {
+	color: var(--kr-color-heading);
+}
+
+.wd-show-sidebar-btn > a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid var(--kr-color-secondary);
+	border-radius: var(--kr-radius);
+	font-weight: 600;
+	transition: background-color var(--kr-transition), color var(--kr-transition);
+}
+
+.wd-show-sidebar-btn > a:hover {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+/* =========================================================================
+   4. Filter-Seitenleiste
+   ========================================================================= */
+.sidebar-container .widget,
+.wd-sidebar .widget {
+	padding-block: 20px;
+}
+
+.sidebar-container .widget:first-child {
+	padding-top: 0;
+}
+
+.sidebar-container .widget + .widget {
+	border-top: 1px solid var(--kr-color-border);
+}
+
+.sidebar-container .widget-title,
+.wd-sidebar .widget-title {
+	margin-bottom: 14px;
+	color: var(--kr-color-heading);
+	font-size: 16px;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+/* Filterlisten: großzügige Zeilen, Anzahl rechts */
+.sidebar-container .widget ul li a,
+.wd-sidebar .widget ul li a {
+	color: var(--kr-color-text);
+}
+
+.sidebar-container .widget ul li a:hover,
+.sidebar-container .widget ul li.chosen > a,
+.sidebar-container .widget ul li.current-cat > a {
+	color: var(--kr-color-primary);
+}
+
+.woocommerce-widget-layered-nav-list .wc-layered-nav-term,
+.wd-filter-list li,
+.product-categories > li {
+	padding-block: 4px;
+}
+
+.woocommerce-widget-layered-nav-list .count,
+.wd-filter-list .count,
+.product-categories .count {
+	color: var(--kr-color-muted);
+	font-size: 13px;
+}
+
+.wd-filter-search input,
+.wd-swatches-filter .wd-swatch {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* Preisfilter: Regler und Button in Markenfarben */
+.widget_price_filter .ui-slider .ui-slider-range,
+.widget_price_filter .ui-slider .ui-slider-handle {
+	background-color: var(--kr-color-primary);
+}
+
+.widget_price_filter .ui-slider .ui-slider-handle {
+	border-color: var(--kr-color-primary);
+}
+
+.widget_price_filter .price_slider_amount .price_label {
+	color: var(--kr-color-text);
+	font-size: 14px;
+}
+
+/* Aktive Filter als Chips */
+.wd-active-filters .widget_layered_nav_filters ul li a,
+.woocommerce-widget-layered-nav-filters li a,
+.wd-clear-filters a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 4px 14px;
+	border-radius: 999px;
+	background-color: var(--kr-color-brand-tint);
+	color: var(--kr-color-primary);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.wd-clear-filters a {
+	background-color: transparent;
+	border: 1px solid var(--kr-color-border);
+	color: var(--kr-color-heading);
+}
+
+/* Off-Canvas-Seitenleiste (mobil bzw. „Off-canvas sidebar“ in den Theme Settings) */
+.sidebar-container.wd-side-hidden {
+	background-color: var(--kr-color-bg);
+}
+
+.sidebar-container.wd-side-hidden .wd-heading {
+	border-bottom: 1px solid var(--kr-color-border);
+	background-color: var(--kr-color-bg-alt);
+}
+
+.sidebar-container.wd-side-hidden .wd-heading .title {
+	color: var(--kr-color-heading);
+	font-weight: 600;
+}
+
+.sidebar-container.wd-side-hidden .close-side-widget > a {
+	display: inline-flex;
+	align-items: center;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+/* Schwebender Filter-Button (Theme Settings → Product archive → Sidebar →
+   „Sticky filter button“): dunkler Kreis mit weißem Icon, Touch-Ziel 48 px */
+.wd-sidebar-opener {
+	min-height: 44px;
+}
+
+.wd-sidebar-opener.wd-action-btn > a {
+	width: 48px;
+	height: 48px;
+	border-radius: var(--kr-radius-round);
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+	box-shadow: var(--kr-shadow-card);
+}
+
+.wd-sidebar-opener.wd-action-btn > a:hover {
+	background-color: var(--kr-color-primary-hover);
+	color: #FFFFFF;
+}
+
+/* =========================================================================
+   5. Produktraster
+   Spalten und Abstände kommen als Inline-Variablen von WoodMart
+   (--wd-col-lg/-md/-sm, --wd-gap-lg/-sm) – bitte in den Theme Settings setzen (K3/K4).
+   Hier nur der vertikale Abstand der Zeilen.
+   ========================================================================= */
+.wd-products.products {
+	row-gap: 32px;
+}
+
+/* =========================================================================
+   6. Produktkarte
+   ========================================================================= */
 .wd-product .product-wrapper {
+	height: 100%;
 	border-radius: var(--kr-radius-lg);
 	transition: box-shadow var(--kr-transition);
 }
@@ -21,8 +410,29 @@
 	overflow: hidden;
 }
 
+/* Einheitliche Bildfläche (quadratisch), damit Zeilen ruhig wirken und kein CLS entsteht */
+.wd-product .product-image-link {
+	display: block;
+	aspect-ratio: 1 / 1;
+}
+
+.wd-product .product-image-link img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	mix-blend-mode: multiply;
+}
+
+/* Produkt ohne Bild: Platzhalter nicht zeigen, ruhige Leinen-Fläche bleibt */
+.wd-product .product-image-link img.woocommerce-placeholder,
+.wd-product .product-image-link img[src*="woocommerce-placeholder"] {
+	opacity: 0;
+}
+
 /* Produkttitel: kräftig, zwei Zeilen (Zeilenlimit in Theme Settings) */
 .wd-product .wd-entities-title {
+	margin-top: 12px;
+	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.35;
 }
@@ -50,9 +460,21 @@
 	color: var(--kr-color-heading);
 }
 
+.wd-product .price del,
+.single-product .summary .price del {
+	color: var(--kr-color-muted);
+	font-weight: 400;
+}
+
+.wd-product .price ins,
+.single-product .summary .price ins {
+	color: var(--kr-color-sale);
+	text-decoration: none;
+}
+
 /* Pflichtangaben unter dem Preis (Germanized): Kleinunternehmer-Hinweis nach § 19 UStG,
    Versandkosten, Lieferzeit, Grundpreis. Nur Darstellung – Texte kommen unverändert aus
-   WooCommerce → Einstellungen → Germanized und werden NIE ausgeblendet. */
+   WooCommerce → Einstellungen → Germanized und werden NIE ausgeblendet (min. 12 px). */
 .wd-product .wc-gzd-additional-info,
 .wd-product .wc-gzd-additional-info-loop,
 .wd-product .price-unit {
@@ -81,6 +503,27 @@
 	color: var(--kr-color-text);
 }
 
+/* Kauf-Button in der Karte (Hover „Full width button“, K7) */
+.wd-product .wd-add-btn .add-to-cart-loop,
+.wd-product .wd-add-btn .button {
+	min-height: 44px;
+	border-radius: var(--kr-radius);
+	font-weight: 600;
+}
+
+/* Bewertungssterne in Kupfer */
+.wd-product .star-rating span::before,
+.single-product .star-rating span::before {
+	color: var(--kr-color-cta);
+}
+
+/* Labels: kleine, abgerundete Etiketten */
+.product-labels .product-label {
+	border-radius: var(--kr-radius-sm);
+	font-weight: 600;
+	letter-spacing: .02em;
+}
+
 /* Label-Farben unabhängig von den Theme Settings (Kontrast ≥ 4,5 : 1) */
 .product-labels .product-label.onsale {
 	background-color: var(--kr-color-sale);
@@ -102,56 +545,19 @@
 	color: var(--kr-color-secondary);
 }
 
-/* Smartphone: zweispaltiges Raster kompakt und lesbar */
-@media (max-width: 576px) {
-	.wd-product .wd-entities-title {
-		font-size: 14px;
-	}
-
-	.wd-product .price {
-		font-size: 16px;
-	}
-
-	.wd-product .wc-gzd-additional-info,
-	.wd-product .wc-gzd-additional-info-loop {
-		font-size: 12px;
-	}
-
-	.wd-product .wd-add-btn .add-to-cart-loop,
-	.wd-product .wd-add-btn .button {
-		width: 100%;
-		min-height: 44px;
-	}
-}
-
-.wd-product .price del,
-.single-product .summary .price del {
-	color: var(--kr-color-muted);
-	font-weight: 400;
-}
-
-.wd-product .price ins,
-.single-product .summary .price ins {
-	color: var(--kr-color-sale);
-	text-decoration: none;
-}
-
-/* Labels: kleine, abgerundete Etiketten (Farben in Theme Settings → Product labels) */
-.product-labels .product-label {
-	border-radius: var(--kr-radius-sm);
-	font-weight: 600;
-	letter-spacing: .02em;
-}
-
 /* Werkstatt-Etiketten (Attribut-Labels von WoodMart) */
 .wd-product .wd-product-attr,
 .product-labels .attribute-label {
 	border-radius: var(--kr-radius-sm);
 }
 
-/* C6 – Kategorie-Kreise mit Marken-Ring */
+/* =========================================================================
+   7. Kategorie-Kacheln (C6 – Kreise mit Marken-Ring)
+   ========================================================================= */
 .wd-cat .wd-cat-thumb {
 	border-radius: var(--kr-radius-round);
+	background-color: var(--kr-color-brand-tint);
+	overflow: hidden;
 	transition: box-shadow var(--kr-transition);
 }
 
@@ -164,64 +570,244 @@
 	font-weight: 600;
 }
 
-/* Unterkategorien im Seitentitel als Chips */
-.wd-nav-product-cat > li > a {
+.wd-cat .wd-cat-count,
+.wd-cat .more-products {
+	color: var(--kr-color-muted);
+}
+
+/* Kategorie ohne Bild: WooCommerce-Platzhalter wird unsichtbar, die Kachel zeigt eine
+   dezente Kupfer-Fläche mit hellem Innenkreis. Größe der Kachel bleibt unverändert. */
+.wd-cat .wd-cat-image img[src*="woocommerce-placeholder"],
+.wd-cat .wd-cat-thumb img[src*="woocommerce-placeholder"],
+.wd-cat img.woocommerce-placeholder {
+	opacity: 0;
+}
+
+.wd-cat .wd-cat-thumb:has(img[src*="woocommerce-placeholder"]) {
+	background-image: radial-gradient(circle at 50% 50%, var(--kr-color-bg-alt) 0 38%, var(--kr-color-brand-tint) 39% 100%);
+}
+
+/* =========================================================================
+   8. Leere Kategorie / keine Treffer
+   ========================================================================= */
+.woocommerce-no-products-found,
+p.woocommerce-info.woocommerce-no-products-found {
+	max-width: 640px;
+	margin: 24px auto;
+	padding: 32px 24px;
+	border: 1px dashed var(--kr-color-border);
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg-alt);
+	color: var(--kr-color-text);
+	font-size: 16px;
+	line-height: 1.6;
+	text-align: center;
+}
+
+.woocommerce-no-products-found .woocommerce-info,
+.woocommerce-no-products-found .wd-notice {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--kr-color-heading);
+	font-weight: 600;
+}
+
+.woocommerce-no-products-found::before,
+p.woocommerce-info.woocommerce-no-products-found::before {
+	position: static;
+	display: block;
+	margin: 0 auto 12px;
+	color: var(--kr-color-primary);
+	font-size: 28px;
+}
+
+.no-products-footer {
+	max-width: 640px;
+	margin: 0 auto 32px;
+	text-align: center;
+}
+
+.no-products-footer .searchform input[type="text"],
+.no-products-footer .searchform input[type="search"] {
+	min-height: 48px;
+	border-radius: var(--kr-radius);
+}
+
+/* =========================================================================
+   9. Paginierung / „Mehr laden“
+   ========================================================================= */
+.woocommerce-pagination,
+.wd-loop-footer {
+	margin-top: 40px;
+}
+
+.woocommerce-pagination .page-numbers {
+	gap: 6px;
+}
+
+.woocommerce-pagination .page-numbers li .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
 	border: 1px solid var(--kr-color-border);
-	border-radius: 999px;
-	background-color: #FFFFFF;
+	border-radius: var(--kr-radius-sm);
+	color: var(--kr-color-heading);
+	font-weight: 500;
 	transition: border-color var(--kr-transition), color var(--kr-transition);
 }
 
-.wd-nav-product-cat > li > a:hover,
-.wd-nav-product-cat > li.wd-active > a {
+.woocommerce-pagination .page-numbers li a:hover {
 	border-color: var(--kr-color-primary);
 	color: var(--kr-color-primary);
 }
 
-/* Kategoriebeschreibung: gut lesbare Zeilenlänge */
-.term-description,
-.wd-shop-desc {
-	max-width: 80ch;
-	color: var(--kr-color-text);
-}
-
-/* Filter-Seitenleiste */
-.sidebar-container .widget-title,
-.wd-sidebar .widget-title {
-	font-size: 16px;
-	color: var(--kr-color-heading);
-}
-
-.sidebar-container .widget + .widget {
-	border-top: 1px solid var(--kr-color-border);
-}
-
-.wd-filter-search input,
-.wd-swatches-filter .wd-swatch {
-	border-radius: var(--kr-radius-sm);
-}
-
-/* Aktive Filter als Chips */
-.wd-active-filters .widget_layered_nav_filters ul li a,
-.woocommerce-widget-layered-nav-filters li a {
-	border-radius: 999px;
-	background-color: var(--kr-color-brand-tint);
-	color: var(--kr-color-primary);
-}
-
-/* Mobiler Filter-Button gut sichtbar */
-.wd-sidebar-opener,
-.wd-show-sidebar-btn {
-	min-height: 44px;
-}
-
-/* Paginierung */
 .woocommerce-pagination .page-numbers li .current {
+	border-color: var(--kr-color-secondary);
 	background-color: var(--kr-color-secondary);
 	color: #FFFFFF;
-	border-radius: var(--kr-radius-sm);
 }
 
-.woocommerce-pagination .page-numbers li a {
-	border-radius: var(--kr-radius-sm);
+.woocommerce-pagination .page-numbers li .dots {
+	border-color: transparent;
+}
+
+.wd-products-load-more,
+.wd-load-more {
+	min-height: 48px;
+	padding-inline: 32px;
+	border: 2px solid var(--kr-color-secondary);
+	border-radius: var(--kr-radius);
+	background-color: transparent;
+	color: var(--kr-color-secondary);
+	font-weight: 600;
+}
+
+.wd-products-load-more:hover,
+.wd-load-more:hover {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+/* =========================================================================
+   10. Breakpoints
+   ========================================================================= */
+
+/* Tablet (≤ 1024 px): Filter als Off-Canvas, Toolbar einzeilig, 3 Spalten */
+@media (max-width: 1024px) {
+	.page-title.title-shop,
+	.wd-page-title.title-shop {
+		padding-block: 22px 20px;
+	}
+
+	.shop-loop-head {
+		margin-bottom: 20px;
+		padding-bottom: 12px;
+	}
+
+	.wd-products.products {
+		row-gap: 28px;
+	}
+
+	.sidebar-container.wd-side-hidden .widget {
+		padding-inline: 20px;
+	}
+}
+
+/* Smartphone (≤ 576 px): zweispaltiges Raster kompakt und lesbar */
+@media (max-width: 576px) {
+	.page-title.title-shop,
+	.wd-page-title.title-shop {
+		padding-block: 18px 16px;
+	}
+
+	/* Chips horizontal wischbar statt mehrzeilig, ohne Seitenscrollen */
+	.wd-nav-product-cat {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+		margin-inline: -15px;
+		padding: 0 15px 4px;
+		overflow-x: auto;
+		scroll-padding-inline: 15px;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+
+	.wd-nav-product-cat::-webkit-scrollbar {
+		display: none;
+	}
+
+	.wd-nav-product-cat > li {
+		flex: 0 0 auto;
+	}
+
+	.wd-nav-product-cat > li > a {
+		padding-inline: 14px;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+
+	/* Toolbar: Filter links, Sortierung rechts, Ergebnisanzahl darüber */
+	.shop-loop-head {
+		gap: 10px;
+	}
+
+	.shop-loop-head .wd-shop-tools {
+		flex: 1 1 100%;
+		justify-content: space-between;
+	}
+
+	.shop-loop-head .woocommerce-ordering {
+		flex: 1 1 auto;
+		min-width: 0;
+		max-width: 240px;
+	}
+
+	.woocommerce-ordering select.orderby,
+	.woocommerce-ordering select {
+		width: 100%;
+		padding-right: 32px;
+		font-size: 14px;
+		text-overflow: ellipsis;
+	}
+
+	.wd-products.products {
+		row-gap: 24px;
+	}
+
+	.wd-product .wd-entities-title {
+		margin-top: 10px;
+		font-size: 14px;
+	}
+
+	.wd-product .price {
+		font-size: 16px;
+	}
+
+	.wd-product .wc-gzd-additional-info,
+	.wd-product .wc-gzd-additional-info-loop,
+	.wd-product .price-unit {
+		font-size: 12px;
+	}
+
+	.wd-product .wd-add-btn .add-to-cart-loop,
+	.wd-product .wd-add-btn .button {
+		width: 100%;
+		min-height: 44px;
+		padding-inline: 8px;
+		font-size: 14px;
+	}
+
+	.woocommerce-no-products-found,
+	p.woocommerce-info.woocommerce-no-products-found {
+		padding: 24px 16px;
+	}
+
+	.woocommerce-pagination .page-numbers li .page-numbers {
+		min-width: 40px;
+		min-height: 44px;
+	}
 }

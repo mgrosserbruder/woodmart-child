@@ -1,39 +1,175 @@
 /**
  * kreativrohlinge.de – Produktseite.
- * Sticky-Add-to-Cart, Akkordeon, Galerie und „After add to cart“-HTML-Block
- * werden in WoodMart → Theme Settings → Single product eingestellt.
+ * Sticky-Add-to-Cart, Akkordeon/Tabs, Galerie-Pagination, verwandte Produkte (Spalten) und
+ * „After add to cart“-HTML-Block werden in WoodMart → Theme Settings → Single product
+ * eingestellt (siehe docs/design/produktseiten-kategorien.md). Diese Datei regelt nur die Darstellung.
+ *
+ * Gliederung
+ *  1. Galerie
+ *  2. Titel, Bewertung, Preis, Germanized-Pflichtangaben
+ *  3. Kurzbeschreibung (C7)
+ *  4. Variationen (Selects und Swatches)
+ *  5. Mengenfeld, Kauf-Button, Sofortkauf, Wunschliste/Vergleich
+ *  6. Vertrauens-Box, Produkt-Meta
+ *  7. Tabs / Akkordeon, Zusatzinformationen
+ *  8. Verwandte Produkte / Upsells
+ *  9. Sticky-Add-to-Cart
+ * 10. Breakpoints Tablet (≤ 1024 px / ≤ 768 px) und Smartphone (≤ 576 px)
  */
 
-/* Produkttitel */
-.single-product .summary .product_title {
+/* =========================================================================
+   1. Galerie
+   ========================================================================= */
+.single-product .woocommerce-product-gallery .wd-gallery-images,
+.single-product .woocommerce-product-gallery .woocommerce-product-gallery__image {
+	border-radius: var(--kr-radius-lg);
+	background-color: var(--kr-color-bg-alt);
+}
+
+.woocommerce-product-gallery .wd-carousel-item img,
+.woocommerce-product-gallery .woocommerce-product-gallery__image img {
+	border-radius: var(--kr-radius-lg);
+}
+
+.woocommerce-product-gallery .wd-gallery-thumb .wd-carousel-item {
+	border-radius: var(--kr-radius-sm);
+	opacity: .7;
+	transition: opacity var(--kr-transition), box-shadow var(--kr-transition);
+}
+
+.woocommerce-product-gallery .wd-gallery-thumb .wd-carousel-item:hover,
+.woocommerce-product-gallery .wd-gallery-thumb .wd-carousel-item.wd-thumb-active {
+	opacity: 1;
+}
+
+.woocommerce-product-gallery .wd-gallery-thumb .wd-carousel-item.wd-thumb-active {
+	box-shadow: inset 0 0 0 2px var(--kr-color-primary);
+}
+
+.woocommerce-product-gallery .wd-gallery-thumb img {
+	border-radius: var(--kr-radius-sm);
+}
+
+/* Galerie-Schaltflächen (Vergrößern, Pfeile): weiß, Touch-Ziel 44 px */
+.woocommerce-product-gallery .product-additional-galleries .wd-action-btn > a,
+.woocommerce-product-gallery .wd-carousel-container .wd-btn-arrow {
+	min-width: 44px;
+	min-height: 44px;
+	border-radius: var(--kr-radius-round);
+	background-color: var(--kr-color-bg);
 	color: var(--kr-color-heading);
+	box-shadow: var(--kr-shadow-card);
+}
+
+/* Galerie-Punkte (mobil, `pagination_main_gallery`) */
+.woocommerce-product-gallery .wd-nav-pagin li span {
+	background-color: var(--kr-color-border);
+}
+
+.woocommerce-product-gallery .wd-nav-pagin li.wd-active span {
+	background-color: var(--kr-color-primary);
+}
+
+/* =========================================================================
+   2. Titel, Bewertung, Preis, Germanized-Pflichtangaben
+   ========================================================================= */
+.single-product .summary .product_title {
+	margin-bottom: 12px;
+	color: var(--kr-color-heading);
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -.01em;
+}
+
+.single-product .summary .woocommerce-product-rating {
+	margin-bottom: 12px;
+	font-size: 14px;
+}
+
+.single-product .summary .woocommerce-review-link {
+	color: var(--kr-color-muted);
+}
+
+/* Preis 28 / 26 / 24 px (P3) */
+.single-product .summary > .price,
+.single-product .summary .summary-inner > .price,
+.single-product .summary .woocommerce-variation-price .price {
+	margin-bottom: 4px;
+	color: var(--kr-color-heading);
+	font-size: 28px;
+	font-weight: 600;
 	line-height: 1.2;
 }
 
-/* Preis gut sichtbar, MwSt.-/Versandhinweis dezent (Germanized/German Market) */
-.single-product .summary > .price,
 .single-product .summary .price {
 	font-weight: 600;
 	color: var(--kr-color-heading);
 }
 
-.single-product .summary .wc-gzd-additional-info,
+/* Pflichtangaben (Germanized/German Market): Kleinunternehmer-Hinweis § 19 UStG,
+   Versandkosten, Lieferzeit, Grundpreis. Gut lesbar (14 px, mobil nie unter 13 px),
+   niemals ausblenden. */
 .single-product .summary .legal-price-info,
+.single-product .summary .wc-gzd-additional-info,
+.single-product .summary .price-unit,
 .single-product .summary .wgm-info,
 .single-product .summary .woocommerce-de_price_taxrate,
 .single-product .summary .woocommerce_de_versandkosten {
+	display: block;
+	margin: 2px 0 0;
+	color: var(--kr-color-muted);
 	font-size: 14px;
 	line-height: 1.5;
-	color: var(--kr-color-muted);
 }
 
-.single-product .summary .wc-gzd-additional-info a {
+.single-product .summary .legal-price-info {
+	margin-bottom: 16px;
+}
+
+.single-product .summary .legal-price-info .wc-gzd-additional-info {
+	margin: 0;
+}
+
+.single-product .summary .wc-gzd-additional-info a,
+.single-product .summary .wgm-info a {
 	color: var(--kr-color-muted);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
 
-/* C7 – Kurzbeschreibung als Merkmalsliste mit Häkchen */
+.single-product .summary .wc-gzd-additional-info a:hover {
+	color: var(--kr-color-primary);
+}
+
+.single-product .summary .delivery-time-info {
+	color: var(--kr-color-text);
+}
+
+/* Lagerbestand */
+.single-product .summary .stock {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.single-product .summary .stock.in-stock {
+	color: var(--kr-color-text);
+}
+
+.single-product .summary .stock.out-of-stock {
+	color: var(--kr-color-sale);
+}
+
+/* =========================================================================
+   3. Kurzbeschreibung als Merkmalsliste mit Häkchen (C7)
+   ========================================================================= */
+.woocommerce-product-details__short-description {
+	margin-block: 16px 20px;
+	color: var(--kr-color-text);
+	font-size: 16px;
+	line-height: 1.6;
+}
+
 .woocommerce-product-details__short-description ul {
 	list-style: none;
 	margin-left: 0;
@@ -54,38 +190,184 @@
 	font-weight: 700;
 }
 
-/* Kaufbereich: Mengenfeld und Button auf gleiche Höhe */
+/* =========================================================================
+   4. Variationen
+   ========================================================================= */
+.single-product .variations_form .variations {
+	margin-bottom: 8px;
+}
+
+.single-product .variations th.label,
+.single-product .variations .label label {
+	color: var(--kr-color-heading);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.single-product .variations select {
+	width: 100%;
+	max-width: 360px;
+	min-height: 48px;
+	padding-inline: 14px 40px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
+	font-size: 16px;
+}
+
+.single-product .variations select:hover {
+	border-color: var(--kr-color-primary);
+}
+
+/* Swatches: Touch-Ziel ≥ 44 px, aktiver Zustand mit Kupfer-Ring */
+.single-product .wd-swatches-product .wd-swatch {
+	min-width: 44px;
+	min-height: 44px;
+	border-radius: var(--kr-radius-sm);
+}
+
+.single-product .wd-swatches-product .wd-swatch.wd-text {
+	padding-inline: 14px;
+	border: 1px solid var(--kr-color-border);
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
+	font-weight: 500;
+}
+
+.single-product .wd-swatches-product .wd-swatch.wd-text:hover {
+	border-color: var(--kr-color-primary);
+}
+
+.single-product .wd-swatches-product .wd-swatch.wd-text.wd-active {
+	border-color: var(--kr-color-secondary);
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+.single-product .wd-swatches-product .wd-swatch.wd-bg.wd-active,
+.single-product .wd-swatches-product .wd-swatch.wd-bg:focus-visible {
+	box-shadow: 0 0 0 2px var(--kr-color-bg), 0 0 0 4px var(--kr-color-primary);
+}
+
+.single-product .wd-swatches-product .wd-swatch.wd-disabled {
+	opacity: .45;
+}
+
+.single-product .reset_variations {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--kr-color-primary);
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* Preis der gewählten Variation */
+.single-product .single_variation_wrap .woocommerce-variation {
+	margin-bottom: 12px;
+}
+
+/* =========================================================================
+   5. Mengenfeld, Kauf-Button, Sofortkauf
+   ========================================================================= */
+.single-product .summary form.cart {
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.single-product .summary form.cart .quantity {
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius);
+	overflow: hidden;
+}
+
 .single-product .summary form.cart .quantity input,
 .single-product .summary form.cart .quantity .plus,
 .single-product .summary form.cart .quantity .minus {
 	min-height: 48px;
+	border: 0;
+	background-color: var(--kr-color-bg);
+	color: var(--kr-color-heading);
 }
 
+.single-product .summary form.cart .quantity .plus,
+.single-product .summary form.cart .quantity .minus {
+	min-width: 44px;
+	font-size: 18px;
+}
+
+.single-product .summary form.cart .quantity .plus:hover,
+.single-product .summary form.cart .quantity .minus:hover {
+	background-color: var(--kr-color-bg-alt);
+	color: var(--kr-color-primary);
+}
+
+.single-product .summary form.cart .quantity input.qty {
+	width: 52px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+/* Kauf-Button: Kupfer mit weißer Schrift (5,4 : 1), Hover 7,8 : 1 */
 .single-product .summary .single_add_to_cart_button {
 	min-height: 48px;
 	padding-inline: 32px;
 	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+	font-size: 16px;
 	font-weight: 600;
+}
+
+.single-product .summary .single_add_to_cart_button:hover,
+.single-product .summary .single_add_to_cart_button:focus-visible {
+	background-color: var(--kr-color-cta-hover);
+	color: var(--kr-color-cta-text);
+}
+
+.single-product .summary .single_add_to_cart_button.disabled,
+.single-product .summary .single_add_to_cart_button:disabled {
+	opacity: .6;
 }
 
 /* C3 – Sofortkauf als Kontur-Button (ordnet sich dem kupferfarbenen Haupt-Button unter) */
 .single-product .wd-buy-now-btn {
+	min-height: 48px;
 	border: 2px solid var(--kr-color-secondary);
 	border-radius: var(--kr-radius);
-	min-height: 48px;
+	background-color: transparent;
+	color: var(--kr-color-secondary);
+	font-weight: 600;
 }
 
-/* Variationen */
-.single-product .variations select {
-	border-radius: var(--kr-radius);
+.single-product .wd-buy-now-btn:hover {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+/* Wunschliste / Vergleich / Teilen unter dem Button */
+.single-product .summary .wd-wishlist-btn > a,
+.single-product .summary .wd-compare-btn > a {
+	min-height: 44px;
+	color: var(--kr-color-text);
+	font-size: 14px;
+}
+
+.single-product .summary .wd-wishlist-btn > a:hover,
+.single-product .summary .wd-compare-btn > a:hover {
+	color: var(--kr-color-primary);
+}
+
+.single-product .summary .wd-social-icons .wd-social-icon {
+	min-width: 44px;
 	min-height: 44px;
 }
 
-.single-product .wd-swatch {
-	border-radius: var(--kr-radius-sm);
-}
-
-/* Vertrauens-Box unter dem Button (Vorlage docs/design/vorlagen/07-produkt-vertrauen.html) */
+/* =========================================================================
+   6. Vertrauens-Box (Vorlage docs/design/vorlagen/07-produkt-vertrauen.html), Meta
+   ========================================================================= */
 .kr-trust {
 	display: grid;
 	gap: 10px;
@@ -116,38 +398,121 @@
 
 .kr-trust strong { color: var(--kr-color-heading); }
 
-/* Produkt-Meta (SKU, Kategorien) */
 .single-product .product_meta {
-	font-size: 14px;
-	color: var(--kr-color-muted);
-	border-top: 1px solid var(--kr-color-border);
+	margin-top: 20px;
 	padding-top: 16px;
+	border-top: 1px solid var(--kr-color-border);
+	color: var(--kr-color-muted);
+	font-size: 14px;
 }
 
-/* Galerie: weiche Rundung */
-.woocommerce-product-gallery .wd-carousel-item img,
-.woocommerce-product-gallery .woocommerce-product-gallery__image img {
-	border-radius: var(--kr-radius-lg);
+.single-product .product_meta > span {
+	display: block;
+	margin-bottom: 4px;
 }
 
-.woocommerce-product-gallery .wd-gallery-thumb img {
-	border-radius: var(--kr-radius-sm);
+.single-product .product_meta .meta-label {
+	color: var(--kr-color-heading);
+	font-weight: 600;
 }
 
-/* Tabs / Akkordeon */
-.wd-accordion .wd-accordion-title {
+.single-product .product_meta a {
+	color: var(--kr-color-primary);
+}
+
+/* =========================================================================
+   7. Tabs / Akkordeon, Zusatzinformationen
+   ========================================================================= */
+.single-product .product-tabs-wrapper {
+	margin-top: 48px;
+	padding-block: 40px;
+	border-top: 1px solid var(--kr-color-border);
+}
+
+/* Tabs (Desktop) */
+.woocommerce-tabs .wd-nav-tabs {
+	gap: 8px 32px;
+	margin-bottom: 28px;
 	border-bottom: 1px solid var(--kr-color-border);
 }
 
-.wd-accordion .wd-accordion-title.wd-active .wd-accordion-title-text,
-.woocommerce-tabs .wd-nav-tabs > li.active > a {
+.woocommerce-tabs .wd-nav-tabs > li > a {
+	min-height: 48px;
+	padding-inline: 0;
+	color: var(--kr-color-text);
+	font-size: 16px;
+	font-weight: 600;
+	text-transform: none;
+}
+
+.woocommerce-tabs .wd-nav-tabs > li > a:hover {
 	color: var(--kr-color-primary);
+}
+
+.woocommerce-tabs .wd-nav-tabs > li.active > a,
+.wd-accordion .wd-accordion-title.wd-active .wd-accordion-title-text {
+	color: var(--kr-color-primary);
+}
+
+.woocommerce-tabs .wd-nav-tabs > li > a::after {
+	background-color: var(--kr-color-primary);
+}
+
+/* Akkordeon (Theme Settings → Single product → Tabs → Layout „Accordion“, P6;
+   WoodMart zeigt Tabs ≤ 1024 px automatisch als Akkordeon) */
+.wd-accordion .wd-accordion-title,
+.woocommerce-tabs .wd-accordion-title {
+	min-height: 52px;
+	padding-block: 14px;
+	border-bottom: 1px solid var(--kr-color-border);
+}
+
+.wd-accordion .wd-accordion-title-text,
+.woocommerce-tabs .wd-accordion-title .wd-accordion-title-text {
+	color: var(--kr-color-heading);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.wd-accordion .wd-accordion-opener {
+	color: var(--kr-color-primary);
+}
+
+.woocommerce-tabs .woocommerce-Tabs-panel,
+.woocommerce-tabs .wd-accordion-content {
+	color: var(--kr-color-text);
+	font-size: 16px;
+	line-height: 1.65;
+}
+
+.woocommerce-tabs .woocommerce-Tabs-panel > :where(h2, h3) {
+	margin-top: 0;
+	font-size: 20px;
+}
+
+.woocommerce-tabs .woocommerce-Tabs-panel .wc-tab-inner,
+.woocommerce-tabs #tab-description {
+	max-width: 80ch;
 }
 
 /* Technische Daten (Zusatzinformationen) als ruhige Tabelle */
 .woocommerce-product-attributes {
+	width: 100%;
+	max-width: 760px;
+	border: 1px solid var(--kr-color-border);
 	border-radius: var(--kr-radius);
+	border-collapse: separate;
+	border-spacing: 0;
 	overflow: hidden;
+}
+
+.woocommerce-product-attributes th,
+.woocommerce-product-attributes td {
+	padding: 12px 16px;
+	border: 0;
+	font-size: 15px;
+	text-align: left;
+	vertical-align: top;
 }
 
 .woocommerce-product-attributes tr:nth-child(odd) {
@@ -160,8 +525,229 @@
 	font-weight: 600;
 }
 
-/* Sticky-Add-to-Cart-Leiste */
+.woocommerce-product-attributes td,
+.woocommerce-product-attributes td p {
+	margin: 0;
+	color: var(--kr-color-text);
+}
+
+/* Bewertungen */
+.woocommerce-Reviews .comment-text {
+	border-radius: var(--kr-radius);
+}
+
+/* =========================================================================
+   8. Verwandte Produkte / Upsells
+   Spalten 4 / 3 / 2 in Theme Settings → Single product → Related (P11).
+   ========================================================================= */
+.related-and-upsells {
+	margin-top: 8px;
+	padding-top: 40px;
+	border-top: 1px solid var(--kr-color-border);
+}
+
+.related-products .title,
+.related-products .slider-title,
+.upsells-carousel .title,
+.related-and-upsells .slider-title {
+	margin-bottom: 24px;
+	color: var(--kr-color-heading);
+	font-size: 26px;
+	font-weight: 600;
+	text-align: left;
+	text-transform: none;
+}
+
+.related-products .slider-title::before,
+.related-and-upsells .slider-title::before {
+	display: none;
+}
+
+/* =========================================================================
+   9. Sticky-Add-to-Cart-Leiste (P1)
+   ========================================================================= */
 .wd-sticky-btn {
 	border-top: 1px solid var(--kr-color-border);
+	background-color: var(--kr-color-bg);
 	box-shadow: 0 -6px 20px rgba(59, 35, 20, .08);
+}
+
+.wd-sticky-btn .wd-sticky-btn-thumbnail img {
+	border-radius: var(--kr-radius-sm);
+	background-color: var(--kr-color-bg-alt);
+}
+
+.wd-sticky-btn .wd-entities-title {
+	color: var(--kr-color-heading);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.wd-sticky-btn .price {
+	color: var(--kr-color-heading);
+	font-size: 18px;
+	font-weight: 600;
+}
+
+/* Pflichtangaben auch in der Leiste lesbar lassen (nie ausblenden, min. 12 px) */
+.wd-sticky-btn .wc-gzd-additional-info,
+.wd-sticky-btn .price-unit {
+	margin: 0;
+	color: var(--kr-color-muted);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.wd-sticky-btn .single_add_to_cart_button,
+.wd-sticky-btn .wd-sticky-add-to-cart {
+	min-height: 48px;
+	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+	font-weight: 600;
+}
+
+.wd-sticky-btn .single_add_to_cart_button:hover,
+.wd-sticky-btn .wd-sticky-add-to-cart:hover {
+	background-color: var(--kr-color-cta-hover);
+	color: var(--kr-color-cta-text);
+}
+
+.wd-sticky-btn .quantity input,
+.wd-sticky-btn .quantity .plus,
+.wd-sticky-btn .quantity .minus {
+	min-height: 48px;
+}
+
+/* =========================================================================
+   10. Breakpoints
+   ========================================================================= */
+
+/* Tablet quer und klein-Desktop (≤ 1024 px): Galerie und Kaufbereich nebeneinander,
+   Titel/Preis etwas kleiner, Tabs als Akkordeon */
+@media (max-width: 1024px) {
+	.single-product .summary .product_title {
+		font-size: 26px;
+	}
+
+	.single-product .summary > .price,
+	.single-product .summary .summary-inner > .price,
+	.single-product .summary .woocommerce-variation-price .price {
+		font-size: 26px;
+	}
+
+	.single-product .product-tabs-wrapper {
+		margin-top: 32px;
+		padding-block: 28px;
+	}
+
+	.related-products .title,
+	.related-products .slider-title,
+	.related-and-upsells .slider-title {
+		font-size: 24px;
+	}
+}
+
+/* Tablet hochkant (≤ 768 px): Galerie über dem Kaufbereich, Kaufbereich volle Breite */
+@media (max-width: 768px) {
+	.single-product .summary {
+		margin-top: 8px;
+	}
+
+	.single-product .variations select {
+		max-width: none;
+	}
+
+	.single-product .summary form.cart:not(.variations_form),
+	.single-product .summary .woocommerce-variation-add-to-cart {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: stretch;
+	}
+
+	.single-product .summary form.cart .single_add_to_cart_button {
+		flex: 1 1 auto;
+	}
+
+	.woocommerce-product-attributes th {
+		width: 40%;
+	}
+}
+
+/* Smartphone (≤ 576 px) */
+@media (max-width: 576px) {
+	.single-product .summary .product_title {
+		font-size: 22px;
+	}
+
+	.single-product .summary > .price,
+	.single-product .summary .summary-inner > .price,
+	.single-product .summary .woocommerce-variation-price .price {
+		font-size: 24px;
+	}
+
+	/* Pflichtangaben: 13 px, nie kleiner */
+	.single-product .summary .legal-price-info,
+	.single-product .summary .wc-gzd-additional-info,
+	.single-product .summary .price-unit,
+	.single-product .summary .wgm-info {
+		font-size: 13px;
+	}
+
+	.single-product .summary .single_add_to_cart_button {
+		padding-inline: 16px;
+	}
+
+	.single-product .wd-buy-now-btn {
+		width: 100%;
+	}
+
+	.kr-trust {
+		padding: 14px;
+	}
+
+	.woocommerce-product-attributes th,
+	.woocommerce-product-attributes td {
+		display: block;
+		width: 100%;
+		padding: 10px 14px;
+	}
+
+	.woocommerce-product-attributes th {
+		padding-bottom: 0;
+	}
+
+	.related-products .title,
+	.related-products .slider-title,
+	.related-and-upsells .slider-title {
+		font-size: 22px;
+	}
+
+	/* Sticky-Leiste mobil: nur Preis + Button, Bild/Titel ausblenden (WoodMart-Standard),
+	   Pflichtangaben bleiben sichtbar */
+	.wd-sticky-btn .wd-sticky-btn-content {
+		display: none;
+	}
+
+	.wd-sticky-btn .wd-sticky-btn-cart {
+		flex: 1 1 auto;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.wd-sticky-btn .wd-sticky-btn-cart .price {
+		font-size: 17px;
+	}
+
+	.wd-sticky-btn .wd-sticky-btn-cart > :first-child {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.wd-sticky-btn .single_add_to_cart_button,
+	.wd-sticky-btn .wd-sticky-add-to-cart {
+		flex: 0 0 auto;
+		padding-inline: 16px;
+		white-space: nowrap;
+	}
 }
