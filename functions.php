@@ -188,13 +188,29 @@ require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
 require_once get_stylesheet_directory() . '/inc/einkaufspreise.php';
 
 /**
- * kreativrohlinge.de – Produktliste im Backend: feste Breiten für schmale Zusatzspalten.
+ * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.
  * Die Liste nutzt ein festes Tabellenlayout; bei vielen eingeblendeten Spalten wurden „EK netto / Marge“
  * und Rank Maths „SEO-Details“ so schmal, dass der Text Buchstabe für Buchstabe umbrach.
  */
 function kr_produktliste_spaltenbreiten() {
 	$screen = get_current_screen();
-	if ( ! $screen || 'edit-product' !== $screen->id ) {
+	if ( ! $screen || ! in_array( $screen->id, array( 'edit-product', 'product' ), true ) ) {
+		return;
+	}
+	if ( 'product' === $screen->id ) {
+		// EK-Infokasten (inc/einkaufspreise.php): in Varianten stehen die Preisfelder als schwebende
+		// Halbspalten – der Kasten braucht eine eigene, volle Zeile, sonst wird er dazwischengequetscht.
+		echo '<style>
+			#woocommerce-product-data .kr-ek-info {
+				clear: both; float: none; display: block; width: auto; box-sizing: border-box;
+				padding: 8px 12px !important; margin: 8px 0 !important;
+				background: #f6f7f7; border-left: 3px solid #2271b1; line-height: 1.6;
+			}
+			#woocommerce-product-data .woocommerce_options_panel .kr-ek-info { margin: 8px 12px !important; }
+			#woocommerce-product-data .kr-ek-info label {
+				display: inline; float: none; width: auto; margin: 0 6px 0 0; padding: 0; font-weight: 600;
+			}
+		</style>';
 		return;
 	}
 	echo '<style>
