@@ -188,6 +188,25 @@ require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
 require_once get_stylesheet_directory() . '/inc/einkaufspreise.php';
 
 /**
+ * kreativrohlinge.de – Produktliste im Backend: feste Breiten für schmale Zusatzspalten.
+ * Die Liste nutzt ein festes Tabellenlayout; bei vielen eingeblendeten Spalten wurden „EK netto / Marge“
+ * und Rank Maths „SEO-Details“ so schmal, dass der Text Buchstabe für Buchstabe umbrach.
+ */
+function kr_produktliste_spaltenbreiten() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'edit-product' !== $screen->id ) {
+		return;
+	}
+	echo '<style>
+		.wp-list-table .column-kr_ek { width: 9em; }
+		.wp-list-table [class*="column-rank_math"] { width: 11em; }
+		.wp-list-table .column-kr_ek,
+		.wp-list-table [class*="column-rank_math"] { word-break: normal; overflow-wrap: normal; }
+	</style>';
+}
+add_action( 'admin_head', 'kr_produktliste_spaltenbreiten' );
+
+/**
  * kreativrohlinge.de – Theme-Datei-Editor im Backend sperren.
  * Das Child-Theme wird ausschließlich aus GitHub (geprüft, versioniert) ausgeliefert; Änderungen
  * direkt auf dem Server würden beim nächsten Deployment überschrieben und wären nicht gesichert.
