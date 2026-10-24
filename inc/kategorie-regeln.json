@@ -3,14 +3,23 @@
   "stand": "2026-10-24",
   "hinweis": "Regeltabelle fuer die automatische Kategoriezuordnung (woodmart-child/inc/kategorie-zuordnung.php und tools/elementor-rest/produkte/kategorie_plan.py). Reihenfolge = Prioritaet: die ERSTE passende Regel gewinnt. Muster sind regulaere Ausdruecke ohne Begrenzer, Gross-/Kleinschreibung egal, geprueft gegen den Produktnamen (HTML-Entities dekodiert). 'sku_praefix' prueft den Anfang der Artikelnummer. Ziel immer per SLUG. 'vorschlag': true = Kategorie existiert noch nicht; die Regel wird uebergangen (oder nutzt 'ausweich'), bis der Slug angelegt ist. Kategorien werden NIE automatisch angelegt.",
   "einstellungen": {
-    "zielgruppen_behalten": ["herren", "damen", "unisex", "kinder"],
+    "zielgruppen_behalten": [
+      "herren",
+      "damen",
+      "unisex",
+      "kinder"
+    ],
     "erklaerung": "Bei einem Treffer werden alle Produkttyp-Kategorien des Produkts durch das Ziel ersetzt; Zielgruppen-Kategorien (Herren/Damen/Unisex/Kinder) bleiben erhalten."
   },
   "regeln": [
     {
       "id": "verpackung",
       "beschreibung": "Versandkartons und Geschenkverpackungen",
-      "muster": ["karton", "Schatulle", "Geschenkbox"],
+      "muster": [
+        "karton",
+        "Schatulle",
+        "Geschenkbox"
+      ],
       "ziel": "verpackung",
       "ziel_name": "Verpackung",
       "vorschlag": true
@@ -18,21 +27,50 @@
     {
       "id": "werbemittel",
       "beschreibung": "Kleine Werbeartikel und Gadgets (vor Taschen/Trinkgefaessen, wegen 'Flaschenoeffner', 'in Tasche')",
-      "muster": ["Anhänger", "Lanyard", "Key ?Clip", "Ladepad", "Notizbuch", "Lesezeichen", "Mousepad", "Gamingpad", "\\bStick\\b", "Visitenkarte", "Namensschild", "Fahne", "Wimpel", "Autofanschal", "magnet", "Flaschenöffner", "Werkzeugset", "Zollstock", "Wasserwaage", "Smartphone", "mäppchen", "Positionierhilfe", "Basketballkorb"],
+      "muster": [
+        "Anhänger",
+        "Lanyard",
+        "Key ?Clip",
+        "Ladepad",
+        "Notizbuch",
+        "Lesezeichen",
+        "Mousepad",
+        "Gamingpad",
+        "\\bStick\\b",
+        "Visitenkarte",
+        "Namensschild",
+        "Fahne",
+        "Wimpel",
+        "Autofanschal",
+        "magnet",
+        "Flaschenöffner",
+        "Werkzeugset",
+        "Zollstock",
+        "Wasserwaage",
+        "Smartphone",
+        "mäppchen",
+        "Positionierhilfe",
+        "Basketballkorb"
+      ],
       "ziel": "werbemittel-gadgets",
       "ziel_name": "Werbemittel & Gadgets"
     },
     {
       "id": "tassen-zubehoer",
       "beschreibung": "Zubehoer und Testpakete fuer Tassenrohlinge",
-      "muster": ["Stempeleinsatz", "Testpaket"],
+      "muster": [
+        "Stempeleinsatz",
+        "Testpaket"
+      ],
       "ziel": "tassenrohlinge",
       "ziel_name": "Tassenrohlinge"
     },
     {
       "id": "plueschtiere",
       "beschreibung": "Pluesch-Figuren (Lieferant Stamina)",
-      "muster": ["Plüsch"],
+      "muster": [
+        "Plüsch"
+      ],
       "ziel": "plueschtiere",
       "ziel_name": "Plüschtiere",
       "vorschlag": true
@@ -40,8 +78,22 @@
     {
       "id": "trinkflaschen-thermobecher",
       "beschreibung": "Flaschen, Thermo- und Edelstahlbecher, Coffee-to-go, Glasbecher (vor 'tassen', damit Thermotassen hier landen)",
-      "muster": ["flasche", "Thermo", "Edelstahltasse", "Edelstahl-?becher", "\\bBecher\\b", "Getränkedose", "Coffee to go", "Henkelglas", "Glasbecher", "Deckel für Edelstahltasse"],
-      "ausschluss": ["öffner", "Bierkrug"],
+      "muster": [
+        "flasche",
+        "Thermo",
+        "Edelstahltasse",
+        "Edelstahl-?becher",
+        "\\bBecher\\b",
+        "Getränkedose",
+        "Coffee to go",
+        "Henkelglas",
+        "Glasbecher",
+        "Deckel für Edelstahltasse"
+      ],
+      "ausschluss": [
+        "öffner",
+        "Bierkrug"
+      ],
       "ziel": "trinkflaschen-thermobecher",
       "ziel_name": "Trinkflaschen & Thermobecher",
       "vorschlag": true,
@@ -50,85 +102,273 @@
     {
       "id": "tassen",
       "beschreibung": "Sublimations-, Laser-, Emaille- und Glastassen",
-      "muster": ["tasse", "Wonder ?mug", "\\bMug\\b"],
+      "muster": [
+        "tasse",
+        "Wonder ?mug",
+        "\\bMug\\b"
+      ],
       "ziel": "tassenrohlinge",
       "ziel_name": "Tassenrohlinge"
     },
     {
       "id": "haushalt",
       "beschreibung": "Glaeser, Geschirr, Dosen, Kueche, Wohnen, Handtuecher",
-      "muster": ["Bierkrug", "Schnapsglas", "Longdrink", "Müslischale", "Keramikschale", "Lunch ?box", "Aufbewahrungsdose", "Keramikdose", "Schneidebrett", "Untersetzer", "Ofenhandschuh", "Handtuch", "Towel", "Gästetuch", "Mikrofasertuch", "Kissen", "Cushion", "Fußmatte", "Duftkerze", "Vase", "Spardose", "Glasuhr", "Aschenbecher", "Thekenmatte"],
+      "muster": [
+        "Bierkrug",
+        "Schnapsglas",
+        "Longdrink",
+        "Müslischale",
+        "Keramikschale",
+        "Lunch ?box",
+        "Aufbewahrungsdose",
+        "Keramikdose",
+        "Schneidebrett",
+        "Untersetzer",
+        "Ofenhandschuh",
+        "Handtuch",
+        "Towel",
+        "Gästetuch",
+        "Mikrofasertuch",
+        "Kissen",
+        "Cushion",
+        "Fußmatte",
+        "Duftkerze",
+        "Vase",
+        "Spardose",
+        "Glasuhr",
+        "Aschenbecher",
+        "Thekenmatte",
+        "Waschhandschuh",
+        "Sauna Sheet",
+        "Bath Sheet"
+      ],
       "ziel": "haushalt-freizeit",
       "ziel_name": "Haushalt & Freizeit"
     },
     {
       "id": "decken",
       "beschreibung": "Decken - nur das Wort 'Decke', NICHT 'Deckel' (Ursache der Fehlzuordnung)",
-      "muster": ["Blanket", "\\bDecke\\b", "Plaid"],
+      "muster": [
+        "Blanket",
+        "\\bDecke\\b",
+        "Plaid"
+      ],
       "ziel": "decken",
       "ziel_name": "Decken"
     },
     {
       "id": "handschuhe-accessoires",
       "beschreibung": "Textile Accessoires: Handschuhe, Socken, Schweissbaender, Guertel",
-      "muster": ["handschuh", "Gloves?\\b", "Socks?\\b", "Socken", "Baller ?Tubes", "Wristband", "Gürtel", "\\bBelt\\b"],
+      "muster": [
+        "handschuh",
+        "Gloves?\\b",
+        "Socks?\\b",
+        "Socken",
+        "Baller ?Tubes",
+        "Wristband",
+        "Gürtel",
+        "\\bBelt\\b"
+      ],
       "ziel": "handschuhe-accessoires",
-      "ziel_name": "Handschuhe & Accessoires"
+      "ziel_name": "Handschuhe & Accessoires",
+      "ausschluss": [
+        "\\bBag\\b"
+      ]
     },
     {
       "id": "kopfbedeckungen-schals",
       "beschreibung": "Caps, Muetzen, Stirnbaender, Schals, Tuecher",
-      "muster": ["\\bCaps?\\b", "Beanie", "\\bHats?\\b", "Mütze", "Headband", "Stirnband", "Scarf", "\\bSchal\\b", "Bandana", "Balaclava", "X-Tube", "Snapback", "Bucket", "Fisherman", "\\bLoop", "\\b[56] Panel\\b"],
+      "muster": [
+        "\\bCaps?\\b",
+        "Beanie",
+        "\\bHats?\\b",
+        "Mütze",
+        "Headband",
+        "Stirnband",
+        "Scarf",
+        "\\bSchal\\b",
+        "Bandana",
+        "Balaclava",
+        "X-Tube",
+        "Snapback",
+        "Bucket",
+        "Fisherman",
+        "\\bLoop",
+        "\\b[56] Panel\\b",
+        "Neckwarmer",
+        "Trucker",
+        "Sunvisor",
+        "Flexfit"
+      ],
       "ziel": "kopfbedeckungen-schals",
       "ziel_name": "Kopfbedeckungen & Schals"
     },
     {
       "id": "taschen",
       "beschreibung": "Taschen, Beutel, Rucksaecke, Geldboersen",
-      "muster": ["tasche", "\\bBags?\\b", "\\bTote\\b", "Shopper", "Rucksack", "Backpack", "Gymsac", "beutel", "Wallet", "Geldbörse"],
+      "muster": [
+        "tasche",
+        "\\bBags?\\b",
+        "\\bTote\\b",
+        "Shopper",
+        "Rucksack",
+        "Backpack",
+        "Gymsac",
+        "beutel",
+        "Wallet",
+        "Geldbörse",
+        "Pouch",
+        "Organiser",
+        "Accessory Case",
+        "Vanity Case",
+        "Purse"
+      ],
       "ziel": "taschen",
       "ziel_name": "Taschen"
     },
     {
       "id": "poloshirts",
       "beschreibung": "Poloshirts",
-      "muster": ["\\bPolo"],
+      "muster": [
+        "\\bPolo"
+      ],
       "ziel": "poloshirts",
       "ziel_name": "Poloshirts"
     },
     {
       "id": "hosen-shorts",
       "beschreibung": "Hosen, Shorts, Bermudas (vor Jacken, wegen 'Rain-Pants')",
-      "muster": ["Pants?\\b", "\\bHosen?\\b", "Shorts", "Bermuda", "Leggings", "Trousers", "Sweatpant"],
+      "muster": [
+        "Pants?\\b",
+        "\\bHosen?\\b",
+        "Shorts",
+        "Bermuda",
+        "Leggings",
+        "Trousers",
+        "Sweatpant"
+      ],
       "ziel": "hosen-shorts",
       "ziel_name": "Hosen & Shorts"
     },
     {
       "id": "sweatjacken",
       "beschreibung": "Sweat- und Kapuzenjacken (Hoodie-Stoff) vor den uebrigen Jacken",
-      "muster": ["Sweat-?Jacke", "Sweat-?Jacket", "Hoody Jacket", "Hood(ed)? Jacket"],
-      "ausschluss": ["Softshell", "Padded", "Parka", "Rain"],
+      "muster": [
+        "Sweat[- ]?Jacke",
+        "Sweat[- ]?Jacket",
+        "Hoody Jacket",
+        "Hood(ed)? Jacket",
+        "Zipped Hood"
+      ],
+      "ausschluss": [
+        "Softshell",
+        "Padded",
+        "Parka",
+        "Rain"
+      ],
       "ziel": "hoodies-sweatshirts",
       "ziel_name": "Hoodies & Sweatshirts"
     },
     {
       "id": "jacken-westen",
       "beschreibung": "Jacken, Westen, Bodywarmer, Parkas",
-      "muster": ["Jacke", "Jacket", "Softshell", "Parka", "Blouson", "weste\\b", "\\bVest\\b", "Gilet", "Body ?warmer", "Anorak", "Windbreaker"],
+      "muster": [
+        "Jacke",
+        "Jacket",
+        "Softshell",
+        "Parka",
+        "Blouson",
+        "weste\\b",
+        "\\bVest\\b",
+        "Gilet",
+        "Body ?warmer",
+        "Anorak",
+        "Windbreaker",
+        "\\bCoat\\b",
+        "Raincoat",
+        "Puffer"
+      ],
       "ziel": "jacken-westen",
       "ziel_name": "Jacken & Westen"
     },
     {
       "id": "hoodies-sweatshirts",
       "beschreibung": "Hoodies, Sweatshirts, Pullover",
-      "muster": ["Hoodie", "Hoody", "Hooded", "Zipped Hood", "\\bHood\\b", "Sweat", "Pullover", "Sweater", "Troyer", "Crewneck"],
+      "muster": [
+        "Hoodie",
+        "Hoody",
+        "Hooded",
+        "Zipped Hood",
+        "\\bHood\\b",
+        "Sweat",
+        "Pullover",
+        "Sweater",
+        "Troyer",
+        "Crewneck",
+        "Pullunder",
+        "Cardigan",
+        "\\bCrew\\b"
+      ],
       "ziel": "hoodies-sweatshirts",
-      "ziel_name": "Hoodies & Sweatshirts"
+      "ziel_name": "Hoodies & Sweatshirts",
+      "ausschluss": [
+        "\\bT\\b",
+        "T-?Shirt",
+        "\\bTee\\b"
+      ]
+    },
+    {
+      "id": "fleece",
+      "beschreibung": "Fleecejacken ohne 'Jacket' im Namen (nach Hoodies, wegen 'Fleece Hoody')",
+      "muster": [
+        "Fleece"
+      ],
+      "ziel": "jacken-westen",
+      "ziel_name": "Jacken & Westen"
+    },
+    {
+      "id": "hemden-blusen",
+      "beschreibung": "Hemden und Blusen (Oxford, Popeline, Business) - bisher unter T-Shirts",
+      "muster": [
+        "Oxford",
+        "Poplin",
+        "Popeline",
+        "Business Shirt",
+        "Checked Shirt",
+        "Twill Shirt",
+        "Luxury Shirt",
+        "Tailored",
+        "T(r)?aditional Shirt",
+        "Bluse",
+        "Blouse",
+        "Shirt (Long|Short) Sleeve",
+        "(Long|Short) Sleeve .*Shirt"
+      ],
+      "ausschluss": [
+        "T-Shirt"
+      ],
+      "ziel": "hemden-blusen",
+      "ziel_name": "Hemden & Blusen",
+      "vorschlag": true,
+      "ausweich": "t-shirts"
     },
     {
       "id": "t-shirts",
       "beschreibung": "T-Shirts, Tops, Langarm- und Hemdblusen",
-      "muster": ["T-?Shirt", "\\bT\\b", "\\bTee\\b", "Tank ?top", "\\bTop\\b", "Long ?Sleeve", "Shirt", "Bluse", "Blouse", "V-Neck", "Roundneck"],
+      "muster": [
+        "T-?Shirt",
+        "\\bT\\b",
+        "\\bTee\\b",
+        "Tank ?top",
+        "\\bTop\\b",
+        "Long ?Sleeve",
+        "Shirt",
+        "Bluse",
+        "Blouse",
+        "V-Neck",
+        "Roundneck",
+        "\\bTank\\b"
+      ],
       "ziel": "t-shirts",
       "ziel_name": "T-Shirts"
     }

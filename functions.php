@@ -177,3 +177,9 @@ function kr_sicherheits_header() {
 	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
 }
 add_action( 'send_headers', 'kr_sicherheits_header' );
+
+/**
+ * kreativrohlinge.de – Dauerhafte Kategoriezuordnung für Produkte aus dem n8n-Lieferantenabgleich.
+ * Nur auf Staging aktiv, Standard: Trockenlauf (nur Protokoll). Details: docs/produkte/kategorie-befunde-2026-10-24.md
+ */
+require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
