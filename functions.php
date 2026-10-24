@@ -100,3 +100,44 @@ echo '<div style="background:red;color:white;padding:15px;margin-bottom:20px;bor
 </div>';
     }
 }
+
+/**
+ * kreativrohlinge.de – Mindestbestellwert auch für den Block-Warenkorb und die Block-Kasse.
+ * Warenkorb (8) und Kasse (9) sind WooCommerce-Blöcke; diese laufen über die Store API und lösen
+ * die klassischen Hooks oben (woocommerce_checkout_process, woocommerce_before_cart_contents) nicht
+ * aus. Die Store API ruft aber woocommerce_check_cart_items auf und wandelt Fehlermeldungen in
+ * Fehler um, die die Bestellung verhindern. Die bestehende Prüfung bleibt unverändert und wird hier
+ * nur zusätzlich – ausschließlich für REST-/Store-API-Anfragen – aufgerufen.
+ */
+function kr_mindestbestellwert_bloecke() {
+	if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return; // klassische Seiten prüft der bestehende Code
+	}
+	if ( ! WC()->cart || WC()->cart->is_empty() ) {
+		return;
+	}
+	mindestbestellwert_pruefen();
+}
+add_action( 'woocommerce_check_cart_items', 'kr_mindestbestellwert_bloecke' );
+
+/**
+ * kreativrohlinge.de – Benutzernamen nicht öffentlich preisgeben.
+ * Ohne Anmeldung listet /wp-json/wp/v2/users sonst Anmeldenamen (Slug) auf, und /?author=1 leitet
+ * auf /author/<benutzername>/ weiter. Angemeldete Benutzer (auch per Anwendungspasswort) sind
+ * nicht betroffen.
+ */
+function kr_rest_benutzer_schuetzen( $endpoints ) {
+	if ( ! is_user_logged_in() ) {
+		unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+	}
+	return $endpoints;
+}
+add_filter( 'rest_endpoints', 'kr_rest_benutzer_schuetzen' );
+
+function kr_autorenarchiv_sperren() {
+	if ( ! is_user_logged_in() && ( is_author() || isset( $_GET['author'] ) ) ) {
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'kr_autorenarchiv_sperren', 1 );
