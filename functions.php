@@ -185,6 +185,7 @@ add_action( 'send_headers', 'kr_sicherheits_header' );
  * Nur auf Staging aktiv, Standard: Trockenlauf (nur Protokoll). Details: docs/produkte/kategorie-befunde-2026-10-24.md
  */
 require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
+require_once get_stylesheet_directory() . '/inc/einkaufspreise.php';
 
 /**
  * kreativrohlinge.de – Theme-Datei-Editor im Backend sperren.
