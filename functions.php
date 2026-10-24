@@ -183,3 +183,17 @@ add_action( 'send_headers', 'kr_sicherheits_header' );
  * Nur auf Staging aktiv, Standard: Trockenlauf (nur Protokoll). Details: docs/produkte/kategorie-befunde-2026-10-24.md
  */
 require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
+
+/**
+ * kreativrohlinge.de – Theme-Datei-Editor im Backend sperren.
+ * Das Child-Theme wird ausschließlich aus GitHub (geprüft, versioniert) ausgeliefert; Änderungen
+ * direkt auf dem Server würden beim nächsten Deployment überschrieben und wären nicht gesichert.
+ * Theme-Installation und -Aktualisierung (install_themes, update_themes) bleiben erlaubt.
+ */
+function kr_theme_editor_sperren( $caps, $cap ) {
+	if ( 'edit_themes' === $cap ) {
+		$caps[] = 'do_not_allow';
+	}
+	return $caps;
+}
+add_filter( 'map_meta_cap', 'kr_theme_editor_sperren', 10, 2 );
