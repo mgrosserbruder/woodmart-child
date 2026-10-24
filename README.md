@@ -25,3 +25,7 @@ woodmart-child/
 - `functions.php`: Elementor-Daten von HTML-Blöcken (`cms_block`) per REST für Bearbeiter freigegeben.
 - Einspielen und Aktivieren: `docs/design/freigabe-shopdesign-2026-10-24.md`, Abschnitt 2.
   Auf Staging ist der aktive Ordner `woodmart-child-backup` – das ZIP ersetzt das inaktive `woodmart-child`.
+
+## Auslieferung auf Staging
+Seit 1.2.2 automatisch über GitHub → Theme-Repository `woodmart-child` → Git Updater
+(siehe `docs/deployment/README.md`). Keine Änderungen direkt auf dem Server – der Theme-Datei-Editor ist gesperrt.
