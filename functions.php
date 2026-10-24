@@ -199,3 +199,17 @@ function kr_theme_editor_sperren( $caps, $cap ) {
 	return $caps;
 }
 add_filter( 'map_meta_cap', 'kr_theme_editor_sperren', 10, 2 );
+
+/**
+ * kreativrohlinge.de – einheitliche Du-Ansprache: formelle Übersetzungen aus WoodMart/WooCommerce
+ * an den Ton des Shops anpassen (nur Anzeige, keine Logik).
+ */
+function kr_du_ansprache( $translation ) {
+	static $ersetzen = array(
+		'Das könnte Ihnen auch gefallen&hellip;' => 'Das könnte dir auch gefallen …',
+		'Das könnte Ihnen auch gefallen…'        => 'Das könnte dir auch gefallen …',
+		'Das könnte Ihnen auch gefallen...'      => 'Das könnte dir auch gefallen …',
+	);
+	return $ersetzen[ $translation ] ?? $translation;
+}
+add_filter( 'gettext', 'kr_du_ansprache', 20 );
