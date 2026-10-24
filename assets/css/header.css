@@ -163,15 +163,68 @@
 	}
 }
 
-/* Navigation nach PR #6: 7 Hauptkategorien + „Neu im Shop“ (tools/elementor-rest/menues/menues-neu.json).
-   WoodMart → Header Builder → Hauptmenü: Menü 312, Stil „Default“; Menüpunkte als „Dropdown“
-   (kein Mega-Menü-HTML-Block nötig). */
-@media (min-width: 1025px) and (max-width: 1280px) {
-	/* 8 Punkte passen auch bei kleineren Desktop-Breiten in eine Zeile */
-	.whb-header .wd-nav-main > li > a {
-		padding-inline: 8px;
-		font-size: 14px;
+/* Navigation nach PR #6: 7 Hauptkategorien (tools/elementor-rest/menues/menues-neu.json).
+   WoodMart → Header Builder → Hauptmenü: Menü 312 bzw. Ort „main-menu“ (314), Stil „Default“;
+   Menüpunkte als „Dropdown“ (kein Mega-Menü-HTML-Block nötig).
+   Immer einzeilig: kein Umbruch, Abstände wachsen/schrumpfen mit der Bildschirmbreite. */
+@media (min-width: 1025px) {
+	/* Menü behält seine Breite; Platz gibt zuerst das Suchfeld ab (nie Überlappung) */
+	.whb-header .wd-header-main-nav,
+	.whb-header .wd-header-nav {
+		flex: 0 0 auto;
 	}
+
+	.whb-header .wd-header-search-form {
+		flex: 1 1 240px;
+		min-width: 0;
+	}
+
+	.whb-header .wd-nav-main {
+		--kr-nav-pad: clamp(8px, 0.9vw, 16px);
+		flex-wrap: nowrap;
+		gap: 0;
+	}
+
+	.whb-header .wd-nav-main > li > a {
+		padding-inline: var(--kr-nav-pad);
+		font-size: clamp(14px, 1.05vw, 15px);
+		font-weight: 500;
+		letter-spacing: 0;
+		white-space: nowrap;
+	}
+
+	.whb-header .wd-nav-main > li > a::after {
+		left: var(--kr-nav-pad);
+		right: var(--kr-nav-pad);
+	}
+}
+
+/* Kopfzeile ausgewogen: alles vertikal mittig, gleichmäßige Abstände der Symbole */
+.whb-header .whb-general-header .whb-flex-row,
+.whb-header .whb-header-bottom .whb-flex-row {
+	align-items: center;
+}
+
+.whb-header .wd-header-search-form {
+	max-width: 560px;
+	margin-inline: auto;
+}
+
+.whb-header .wd-header-search-form .searchform input[type="text"] {
+	height: 44px;
+}
+
+.whb-header .wd-tools-element .wd-tools-icon {
+	color: var(--kr-color-heading);
+}
+
+.whb-header .wd-tools-element:hover .wd-tools-icon,
+.whb-header .wd-tools-element > a:focus-visible .wd-tools-icon {
+	color: var(--kr-color-primary);
+}
+
+.whb-header .whb-col-right .wd-tools-element + .wd-tools-element {
+	margin-inline-start: 4px;
 }
 
 .whb-header .wd-nav-main > li > .wd-dropdown-menu.wd-design-default {

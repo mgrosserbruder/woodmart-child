@@ -53,6 +53,8 @@ function kr_register_cms_block_elementor_meta() {
 		},
 	);
 
+	// Ohne „custom-fields“ gibt die REST-API registrierte Meta-Felder dieses Typs nicht aus.
+	add_post_type_support( 'cms_block', 'custom-fields' );
 	register_post_meta( 'cms_block', '_elementor_data', $args );
 	register_post_meta( 'cms_block', '_elementor_edit_mode', $args );
 }
