@@ -141,3 +141,39 @@ function kr_autorenarchiv_sperren() {
 	}
 }
 add_action( 'template_redirect', 'kr_autorenarchiv_sperren', 1 );
+
+/**
+ * kreativrohlinge.de – XML-RPC entschärfen, ohne es abzuschalten.
+ * Bleibt erreichbar, weil installierte Dienste (WooPayments/Jetpack-Verbindung) es nutzen können.
+ * Entfernt werden nur die typischen Missbrauchswege: Pingbacks (DDoS-Verstärkung) und
+ * system.multicall (hunderte Passwortversuche in einer Anfrage).
+ */
+function kr_xmlrpc_methoden_begrenzen( $methods ) {
+	unset( $methods['pingback.ping'], $methods['pingback.extensions.getPingbacks'], $methods['system.multicall'] );
+	return $methods;
+}
+add_filter( 'xmlrpc_methods', 'kr_xmlrpc_methoden_begrenzen' );
+
+/** Kein X-Pingback-Header, keine WordPress-Versionsangabe im Quelltext. */
+function kr_pingback_header_entfernen( $headers ) {
+	unset( $headers['X-Pingback'] );
+	return $headers;
+}
+add_filter( 'wp_headers', 'kr_pingback_header_entfernen' );
+remove_action( 'wp_head', 'wp_generator' );
+
+/**
+ * kreativrohlinge.de – Sicherheits-Header für Frontend-Seiten.
+ * SAMEORIGIN erlaubt weiterhin Elementor-Vorschau und Customizer (gleiche Domain);
+ * eingebettete Zahlungsfelder (Mollie) betrifft das nicht, da sie fremde Seiten in unsere einbetten.
+ */
+function kr_sicherheits_header() {
+	if ( is_admin() || headers_sent() ) {
+		return;
+	}
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
+}
+add_action( 'send_headers', 'kr_sicherheits_header' );
