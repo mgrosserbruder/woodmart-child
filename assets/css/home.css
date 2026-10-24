@@ -6,6 +6,16 @@
 
 /* C5 – Sektions-Hilfsklassen (im Builder als CSS-Klasse vergeben) */
 .kr-section { padding-block: var(--kr-space-section); }
+
+/* Aufeinanderfolgende Sektionen teilen sich einen Abstand statt ihn zu verdoppeln */
+.kr-section + .kr-section { padding-top: 0; }
+.kr-section--cream + .kr-section,
+.kr-section + .kr-section--cream { padding-top: var(--kr-space-section); }
+.kr-home-hero.kr-section { padding-top: 16px; }
+
+/* Elementor-Container der Startseite ohne zusätzlichen Innenabstand */
+.e-con.kr-section { --padding-top: 0px; --padding-bottom: 0px; }
+.e-con.kr-section > .e-con-inner { --padding-top: 0px; --padding-bottom: 0px; }
 .kr-section--cream { background-color: var(--kr-color-bg-alt); }
 .kr-section--tint { background-color: var(--kr-color-brand-tint); }
 .kr-section--dark { background-color: var(--kr-color-secondary); color: var(--kr-color-footer-text); }
@@ -33,7 +43,7 @@
 	align-items: end;
 	justify-content: space-between;
 	gap: 12px 24px;
-	margin-bottom: 32px;
+	margin-bottom: 24px;
 }
 
 .kr-section-head h2 { margin: 0; }
@@ -59,13 +69,13 @@
 
 .kr-btn--cta {
 	background-color: var(--kr-color-cta);
-	color: var(--kr-color-secondary);
+	color: var(--kr-color-cta-text);
 }
 
 .kr-btn--cta:hover,
 .kr-btn--cta:focus-visible {
 	background-color: var(--kr-color-cta-hover);
-	color: var(--kr-color-secondary);
+	color: var(--kr-color-cta-text);
 }
 
 .kr-btn--outline {
@@ -108,8 +118,8 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 	align-items: center;
-	gap: 48px;
-	padding: 56px;
+	gap: 40px;
+	padding: 40px 48px;
 	border-radius: var(--kr-radius-lg);
 	background-color: var(--kr-color-bg-alt);
 	overflow: hidden;
@@ -192,14 +202,18 @@
 }
 
 @media (max-width: 1024px) {
-	.kr-hero { gap: 32px; padding: 40px; }
+	.kr-hero { gap: 28px; padding: 32px; }
 }
 
 @media (max-width: 768px) {
 	.kr-hero {
 		grid-template-columns: 1fr;
-		padding: 24px;
+		gap: 20px;
+		padding: 16px 16px 24px;
 	}
+
+	.kr-hero__text { margin-bottom: 20px; }
+	.kr-hero__chips { margin-top: 16px; }
 
 	.kr-hero__media { order: -1; aspect-ratio: 4 / 3; }
 	.kr-hero__text { font-size: 16px; }
@@ -260,8 +274,11 @@
 
 @media (max-width: 576px) {
 	.kr-usps { gap: 10px; }
-	.kr-usp { padding: 14px; gap: 10px; }
-	.kr-usp span { display: none; }
+	.kr-usp { padding: 12px; gap: 10px; align-items: center; }
+	.kr-usp__icon { flex-basis: 36px; width: 36px; height: 36px; }
+	.kr-usp strong { margin: 0; font-size: 14px; }
+	/* nur die Beschreibung ausblenden, nicht das Icon */
+	.kr-usp div span { display: none; }
 }
 
 /* H3 – Drei Einstiege (Zielgruppen) */
@@ -342,6 +359,8 @@
 @media (max-width: 768px) {
 	.kr-entries { grid-template-columns: 1fr; }
 	.kr-entry__media img { aspect-ratio: 16 / 9; }
+	.kr-entries { gap: 12px; }
+	.kr-entry__body { padding: 16px 18px; }
 }
 
 /* H6 – Inspiration „Vorher → Nachher“ */
@@ -393,7 +412,7 @@
 	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 	align-items: center;
 	gap: 32px;
-	padding: 48px;
+	padding: 40px 48px;
 	border-radius: var(--kr-radius-lg);
 	background-color: var(--kr-color-secondary);
 	color: var(--kr-color-footer-text);
@@ -438,11 +457,21 @@
 @media (max-width: 768px) {
 	.kr-b2b {
 		grid-template-columns: 1fr;
-		padding: 28px 20px;
+		gap: 20px;
+		padding: 24px 20px;
 	}
 
 	.kr-b2b__actions .kr-btn { flex: 1 1 100%; }
 }
+
+/* Elementor-Startseite (Seite 1055): Verbindungen zwischen den Bausteinen */
+.kr-usps--after-hero { margin-top: 16px; }
+.kr-cat-links { margin: -8px 0 24px; }
+.kr-cat-links a { color: inherit; text-decoration: none; }
+.kr-cat-links li:hover { border-color: var(--kr-color-primary); }
+.kr-hero__media img { object-position: center; }
+.kr-b2b__text { margin: 0; max-width: 60ch; }
+#kr-gewerbe { scroll-margin-top: 100px; }
 
 /* WoodMart-Elemente auf der Startseite angleichen */
 .kr-section .wd-cat .wd-cat-thumb,

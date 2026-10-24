@@ -5,42 +5,65 @@
  * WoodMart → Theme Settings gesetzt; diese Datei ergänzt nur, was dort fehlt.
  */
 
-/* C1 – Tokens */
+/* C1 – Tokens: warme Naturfarben aus dem Logo (Dunkelbraun + Kupfer), Stand 2026-10-24 */
 :root {
-	--kr-color-primary: #37731A;
-	--kr-color-primary-hover: #2B5A14;
-	--kr-color-brand: #81D742;
-	--kr-color-brand-tint: #EEF6E6;
-	--kr-color-secondary: #1B1D1A;
-	--kr-color-cta: #F8BD18;
-	--kr-color-cta-hover: #EDAD17;
-	--kr-color-heading: #1B1D1A;
-	--kr-color-text: #4A4F47;
-	--kr-color-muted: #6B7068;
+	--kr-color-primary: #8F5230;       /* Kupfer dunkel – Links, Akzente (Weiß 6,1 : 1) */
+	--kr-color-primary-hover: #6E3D22;
+	--kr-color-brand: #C98B63;         /* Kupfer hell – Flächen, Markierungen, Akzent auf Braun */
+	--kr-color-brand-tint: #F6EEE6;    /* Kupfer-Hauch – Kacheln, Icon-Flächen */
+	--kr-color-secondary: #3B2314;     /* Dunkelbraun aus dem Schriftzug (Weiß 14,6 : 1) */
+	--kr-color-cta: #9A5A35;           /* Kupfer – Kauf-Buttons, weiße Schrift (5,4 : 1) */
+	--kr-color-cta-hover: #7A4426;
+	--kr-color-cta-text: #FFFFFF;
+	--kr-color-heading: #3B2314;
+	--kr-color-text: #4A3F38;          /* 10,2 : 1 */
+	--kr-color-muted: #6F635A;         /* 5,8 : 1 – Steuer-/Versandhinweise, Meta */
 	--kr-color-bg: #FFFFFF;
-	--kr-color-bg-alt: #F7F5F0;
-	--kr-color-border: #E4E1D8;
-	--kr-color-sale: #C62828;
-	--kr-color-new: #1E6B5C;
-	--kr-color-footer-text: #D9D6CE;
+	--kr-color-bg-alt: #F8F4EE;        /* Leinen */
+	--kr-color-border: #E6DCD0;
+	--kr-color-sale: #B3261E;
+	--kr-color-new: #6B4A2F;
+	--kr-color-footer-bg: #2E1B11;
+	--kr-color-footer-text: #E8DDD3;   /* 12,3 : 1 auf Footer-Braun */
 
 	--kr-radius-sm: 6px;
 	--kr-radius: 12px;
 	--kr-radius-lg: 16px;
 	--kr-radius-round: 50%;
 
-	--kr-space-section: 80px;
-	--kr-shadow-card: 0 1px 2px rgba(27, 29, 26, .06), 0 8px 24px rgba(27, 29, 26, .06);
-	--kr-shadow-card-hover: 0 2px 4px rgba(27, 29, 26, .08), 0 14px 32px rgba(27, 29, 26, .10);
+	--kr-space-section: 56px;
+	--kr-shadow-card: 0 1px 2px rgba(59, 35, 20, .06), 0 8px 24px rgba(59, 35, 20, .06);
+	--kr-shadow-card-hover: 0 2px 4px rgba(59, 35, 20, .08), 0 14px 32px rgba(59, 35, 20, .10);
 	--kr-transition: .2s ease;
 }
 
+/* WoodMart-Farbvariablen auf die Markenfarben setzen – überschreibt die grünen/gelben
+   Werte aus den Theme Settings, ohne dass dort etwas geändert werden muss. */
+:root {
+	--wd-primary-color: var(--kr-color-primary);
+	--wd-alternative-color: var(--kr-color-secondary);
+	--wd-link-color: var(--kr-color-primary);
+	--wd-link-color-hover: var(--kr-color-secondary);
+	--wd-title-color: var(--kr-color-heading);
+	--wd-text-color: var(--kr-color-text);
+	--wd-entities-title-color: var(--kr-color-heading);
+	--wd-entities-title-color-hover: var(--kr-color-primary);
+	--btn-default-bgcolor: var(--kr-color-secondary);
+	--btn-default-bgcolor-hover: #24150C;
+	--btn-default-color: #FFFFFF;
+	--btn-default-color-hover: #FFFFFF;
+	--btn-accented-bgcolor: var(--kr-color-cta);
+	--btn-accented-bgcolor-hover: var(--kr-color-cta-hover);
+	--btn-accented-color: var(--kr-color-cta-text);
+	--btn-accented-color-hover: var(--kr-color-cta-text);
+}
+
 @media (max-width: 1024px) {
-	:root { --kr-space-section: 56px; }
+	:root { --kr-space-section: 44px; }
 }
 
 @media (max-width: 576px) {
-	:root { --kr-space-section: 40px; }
+	:root { --kr-space-section: 32px; }
 }
 
 /* C2 – Sichtbarer Tastaturfokus */
@@ -69,7 +92,7 @@ body {
 
 /* Textmarkierung in Markenfarbe */
 ::selection {
-	background-color: var(--kr-color-brand);
+	background-color: var(--kr-color-brand-tint);
 	color: var(--kr-color-secondary);
 }
 
@@ -84,12 +107,21 @@ button.button,
 	transition: background-color var(--kr-transition), color var(--kr-transition), box-shadow var(--kr-transition);
 }
 
-/* Kauf-Buttons (Bastelgelb) – Schrift immer Grafit, nie Weiß */
+/* Kauf-Buttons (Kupfer) – Schrift immer Weiß */
 .single_add_to_cart_button,
 .add_to_cart_button,
 .checkout-button,
 #place_order {
-	color: var(--kr-color-secondary);
+	background-color: var(--kr-color-cta);
+	color: var(--kr-color-cta-text);
+}
+
+.single_add_to_cart_button:hover,
+.add_to_cart_button:hover,
+.checkout-button:hover,
+#place_order:hover {
+	background-color: var(--kr-color-cta-hover);
+	color: var(--kr-color-cta-text);
 }
 
 /* Formularfelder */
@@ -123,9 +155,23 @@ textarea:focus {
 	color: #8C1D18;
 }
 
-/* Seitentitel ruhig: Creme-Fläche statt Signalgrün (Farbe zusätzlich in Theme Settings → Page title) */
-.page-title {
+/* Seitentitel ruhig: Leinen-Fläche mit dunkler Schrift statt Signalgrün
+   (überschreibt title-background aus den Theme Settings) */
+.page-title,
+.wd-page-title {
+	background-color: var(--kr-color-bg-alt);
 	border-bottom: 1px solid var(--kr-color-border);
+}
+
+.page-title .entry-title,
+.page-title .title,
+.wd-page-title .entry-title,
+.wd-page-title .title,
+.page-title .wd-breadcrumbs,
+.page-title .wd-breadcrumbs a,
+.page-title .woocommerce-breadcrumb,
+.page-title .woocommerce-breadcrumb a {
+	color: var(--kr-color-heading);
 }
 
 /* Breadcrumbs dezent */

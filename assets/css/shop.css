@@ -42,10 +42,86 @@
 	font-size: 13px;
 }
 
-/* Preis */
+/* Preis: gut lesbar, Dunkelbraun (17 / 16 px) */
 .wd-product .price {
+	font-size: 17px;
 	font-weight: 600;
+	line-height: 1.3;
 	color: var(--kr-color-heading);
+}
+
+/* Pflichtangaben unter dem Preis (Germanized): Kleinunternehmer-Hinweis nach § 19 UStG,
+   Versandkosten, Lieferzeit, Grundpreis. Nur Darstellung – Texte kommen unverändert aus
+   WooCommerce → Einstellungen → Germanized und werden NIE ausgeblendet. */
+.wd-product .wc-gzd-additional-info,
+.wd-product .wc-gzd-additional-info-loop,
+.wd-product .price-unit {
+	display: block;
+	margin: 4px 0 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--kr-color-muted);
+}
+
+.wd-product .wc-gzd-additional-info + .wc-gzd-additional-info {
+	margin-top: 2px;
+}
+
+.wd-product .wc-gzd-additional-info a {
+	color: var(--kr-color-muted);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.wd-product .wc-gzd-additional-info a:hover {
+	color: var(--kr-color-primary);
+}
+
+.wd-product .delivery-time-info {
+	color: var(--kr-color-text);
+}
+
+/* Label-Farben unabhängig von den Theme Settings (Kontrast ≥ 4,5 : 1) */
+.product-labels .product-label.onsale {
+	background-color: var(--kr-color-sale);
+	color: #FFFFFF;
+}
+
+.product-labels .product-label.new {
+	background-color: var(--kr-color-new);
+	color: #FFFFFF;
+}
+
+.product-labels .product-label.featured {
+	background-color: var(--kr-color-secondary);
+	color: #FFFFFF;
+}
+
+.product-labels .product-label.out-of-stock {
+	background-color: #FFFFFF;
+	color: var(--kr-color-secondary);
+}
+
+/* Smartphone: zweispaltiges Raster kompakt und lesbar */
+@media (max-width: 576px) {
+	.wd-product .wd-entities-title {
+		font-size: 14px;
+	}
+
+	.wd-product .price {
+		font-size: 16px;
+	}
+
+	.wd-product .wc-gzd-additional-info,
+	.wd-product .wc-gzd-additional-info-loop {
+		font-size: 12px;
+	}
+
+	.wd-product .wd-add-btn .add-to-cart-loop,
+	.wd-product .wd-add-btn .button {
+		width: 100%;
+		min-height: 44px;
+	}
 }
 
 .wd-product .price del,

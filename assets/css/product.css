@@ -23,7 +23,14 @@
 .single-product .summary .woocommerce-de_price_taxrate,
 .single-product .summary .woocommerce_de_versandkosten {
 	font-size: 14px;
+	line-height: 1.5;
 	color: var(--kr-color-muted);
+}
+
+.single-product .summary .wc-gzd-additional-info a {
+	color: var(--kr-color-muted);
+	text-decoration: underline;
+	text-underline-offset: 2px;
 }
 
 /* C7 – Kurzbeschreibung als Merkmalsliste mit Häkchen */
@@ -61,7 +68,7 @@
 	font-weight: 600;
 }
 
-/* C3 – Sofortkauf als Kontur-Button (ordnet sich dem gelben Haupt-Button unter) */
+/* C3 – Sofortkauf als Kontur-Button (ordnet sich dem kupferfarbenen Haupt-Button unter) */
 .single-product .wd-buy-now-btn {
 	border: 2px solid var(--kr-color-secondary);
 	border-radius: var(--kr-radius);
@@ -156,5 +163,5 @@
 /* Sticky-Add-to-Cart-Leiste */
 .wd-sticky-btn {
 	border-top: 1px solid var(--kr-color-border);
-	box-shadow: 0 -6px 20px rgba(27, 29, 26, .08);
+	box-shadow: 0 -6px 20px rgba(59, 35, 20, .08);
 }

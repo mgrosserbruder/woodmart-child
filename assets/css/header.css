@@ -4,17 +4,25 @@
  * siehe docs/design/staging-anleitung.md, Schritt 4.
  */
 
-/* Logo: feste Maximalhöhe, kein Layoutsprung */
+/* Logo: feste Maximalhöhe, kein Layoutsprung (Schriftlogo braucht Breite, nicht Höhe) */
 .whb-header .wd-logo img {
-	max-height: 48px;
+	max-height: 56px;
 	width: auto;
 }
 
 @media (max-width: 1024px) {
-	.whb-header .wd-logo img { max-height: 36px; }
+	.whb-header .wd-logo img { max-height: 40px; }
 }
 
-/* Top-Bar: Grafit mit grünen Akzenten (Hintergrund im Header Builder auf #1B1D1A) */
+@media (max-width: 576px) {
+	.whb-header .wd-logo img { max-height: 34px; max-width: 170px; }
+}
+
+/* Top-Bar: Dunkelbraun mit Kupfer-Akzenten (Hintergrund per CSS, unabhängig vom Header Builder) */
+.whb-top-bar {
+	background-color: var(--kr-color-secondary);
+}
+
 .kr-topbar {
 	display: flex;
 	flex-wrap: wrap;
@@ -57,7 +65,7 @@
 	.kr-topbar li:not(:first-child) { display: none; }
 }
 
-/* Hauptnavigation: ruhige Hover-Linie in Markengrün */
+/* Hauptnavigation: ruhige Hover-Linie in Kupfer */
 .whb-header .wd-nav-main > li > a {
 	position: relative;
 }
@@ -115,11 +123,21 @@
 	border-color: var(--kr-color-primary);
 }
 
-/* Warenkorb-Zähler in Bastelgelb mit Grafit-Schrift */
+/* Warenkorb-Zähler in Kupfer mit weißer Schrift */
 .whb-header .wd-cart-number,
 .whb-header .wd-tools-count {
 	background-color: var(--kr-color-cta);
-	color: var(--kr-color-secondary);
+	color: var(--kr-color-cta-text);
+}
+
+/* Navigation: Schrift in Dunkelbraun, aktiver Punkt in Kupfer */
+.whb-header .wd-nav-main > li > a {
+	color: var(--kr-color-heading);
+}
+
+.whb-header .wd-nav-main > li.current-menu-item > a,
+.whb-header .wd-nav-main > li:hover > a {
+	color: var(--kr-color-primary);
 }
 
 /* C4 – Touch-Ziele im Mobil-Header und Mobilmenü */
@@ -133,6 +151,15 @@
 	.wd-nav-mobile > li > a {
 		min-height: 48px;
 		font-size: 16px;
+	}
+
+	/* kompakte Kopfzeile: weniger Höhe, Icons gut erreichbar */
+	.whb-header .whb-general-header .wd-tools-element .wd-tools-icon {
+		font-size: 22px;
+	}
+
+	.wd-nav-mobile > li.current-menu-item > a {
+		color: var(--kr-color-primary);
 	}
 }
 

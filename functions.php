@@ -38,6 +38,26 @@ function kr_enqueue_design_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'kr_enqueue_design_assets', 10020 );
 
+/**
+ * kreativrohlinge.de – Elementor-Daten der WoodMart-HTML-Blöcke (Footer, Mega-Menüs) über die
+ * REST-API lesbar und für Bearbeiter des jeweiligen Blocks schreibbar machen. Für Seiten macht
+ * Elementor das selbst; ohne diese Registrierung ließe sich der Footer nur im Editor ändern.
+ */
+function kr_register_cms_block_elementor_meta() {
+	$args = array(
+		'type'          => 'string',
+		'single'        => true,
+		'show_in_rest'  => true,
+		'auth_callback' => function ( $allowed, $meta_key, $post_id ) {
+			return current_user_can( 'edit_post', $post_id );
+		},
+	);
+
+	register_post_meta( 'cms_block', '_elementor_data', $args );
+	register_post_meta( 'cms_block', '_elementor_edit_mode', $args );
+}
+add_action( 'init', 'kr_register_cms_block_elementor_meta', 20 );
+
 // Mindestbestellwert 40 €
 add_action('woocommerce_checkout_process', 'mindestbestellwert_pruefen');
 add_action('woocommerce_before_cart_contents', 'mindestbestellwert_pruefen');
