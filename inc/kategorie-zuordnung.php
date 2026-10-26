@@ -326,3 +326,27 @@ function kr_kategorie_zuordnung_rest( $produkt, $anfrage, $neu_anlage ) {
 	return $produkt;
 }
 add_filter( 'woocommerce_rest_pre_insert_product_object', 'kr_kategorie_zuordnung_rest', 20, 3 );
+
+/**
+ * Schalter „Schreiben“ über die REST-API setzbar machen (POST /wp/v2/settings, nur mit
+ * manage_options). Ohne Registrierung ließe sich die Option nur per Datenbank ändern.
+ * Erlaubt sind ausschließlich 'yes' und 'no'.
+ */
+function kr_kategorie_zuordnung_einstellung_registrieren() {
+	register_setting(
+		'kr_kategorie_zuordnung',
+		'kr_kategorie_zuordnung_schreiben',
+		array(
+			'type'         => 'string',
+			'description'  => 'Kategoriezuordnung schreiben (yes) oder nur protokollieren (no).',
+			'default'      => 'no',
+			'show_in_rest' => array(
+				'schema' => array(
+					'type' => 'string',
+					'enum' => array( 'yes', 'no' ),
+				),
+			),
+		)
+	);
+}
+add_action( 'init', 'kr_kategorie_zuordnung_einstellung_registrieren' );
