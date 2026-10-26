@@ -249,3 +249,24 @@ function kr_du_ansprache( $translation ) {
 	return $ersetzen[ $translation ] ?? $translation;
 }
 add_filter( 'gettext', 'kr_du_ansprache', 20 );
+
+/**
+ * kreativrohlinge.de – englische Widget-Überschriften der Shop-Filter (aus WooCommerce/WoodMart-
+ * Standardeinstellungen) auf Deutsch anzeigen. Nur Anzeige; die Widget-Einstellungen bleiben unverändert.
+ */
+function kr_widget_titel_deutsch( $title ) {
+	static $titel = array(
+		'Price'           => 'Preis',
+		'Filter by price' => 'Preis',
+		'Brand'           => 'Marke',
+		'Brands'          => 'Marken',
+		'Color'           => 'Farbe',
+		'Colour'          => 'Farbe',
+		'Size'            => 'Größe',
+		'Stock status'    => 'Verfügbarkeit',
+		'Categories'      => 'Kategorien',
+		'Product categories' => 'Kategorien',
+	);
+	return $titel[ trim( (string) $title ) ] ?? $title;
+}
+add_filter( 'widget_title', 'kr_widget_titel_deutsch', 20 );

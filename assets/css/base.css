@@ -313,3 +313,47 @@ html body .wd-nav-scroll {
 	--wd-nscroll-drag-bg: var(--kr-color-brand);
 	--wd-nscroll-drag-bg-hover: var(--kr-color-cta);
 }
+
+/* Slider-Pfeile: WoodMart setzt die Farben auf .wd-nav-arrows.wd-pos-sep (gelbe Hover-Fläche) – gleiche
+   Stelle mit höherer Spezifität überschreiben. */
+html body .wd-nav-arrows.wd-pos-sep {
+	--wd-arrow-color: var(--kr-color-heading);
+	--wd-arrow-color-hover: #FFFFFF;
+	--wd-arrow-bg: #FFFFFF;
+	--wd-arrow-bg-hover: var(--kr-color-cta);
+	--wd-arrow-brd-color: var(--kr-color-border);
+}
+
+/* Footer-Hintergrund (Theme Settings: Hellgrau) an den dunklen Marken-Footer angleichen */
+html body .wd-footer {
+	background-color: #2E1B11;
+}
+
+/* Gesetzlicher Widerrufsknopf (Plugin „EU Order Withdrawal Button“, nach dem Footer ausgegeben):
+   bleibt sichtbar, sitzt aber als Leiste im Footer-Braun statt als grauer Kasten auf Weiß. */
+html body p.eu-owb-order-withdraw-from-contract-button {
+	margin: 0;
+	padding: 4px 16px 24px;
+	background-color: #2E1B11;
+	text-align: center;
+}
+
+html body p.eu-owb-order-withdraw-from-contract-button .button {
+	min-height: 40px;
+	padding: 8px 20px;
+	border: 1px solid rgba(246, 238, 230, .45);
+	border-radius: 999px;
+	background-color: transparent;
+	color: #F6EEE6;
+	font-size: 14px;
+	font-weight: 500;
+	text-transform: none;
+	box-shadow: none;
+}
+
+html body p.eu-owb-order-withdraw-from-contract-button .button:hover,
+html body p.eu-owb-order-withdraw-from-contract-button .button:focus-visible {
+	border-color: #C98B63;
+	background-color: #C98B63;
+	color: #2E1B11;
+}
