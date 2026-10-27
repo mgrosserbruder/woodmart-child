@@ -3,7 +3,7 @@
  * kreativrohlinge.de – Verkaufspreise (VK) automatisch aus dem Einkaufspreis (EK) berechnen.
  *
  * Regeln: inc/vk-regeln.json (Faktor-Staffel nach EK, Mindestspanne nach nicht abziehbarer
- * Vorsteuer, Rundung auf ,45/,95). Ausgelöst, wenn ein EK geschrieben wird:
+ * Vorsteuer, kaufmännische Rundung auf ,45/,95). Ausgelöst, wenn ein EK geschrieben wird:
  *   - n8n-Sync (REST, Produkt bzw. Variante mit meta _kr_ek_netto) – im selben Speichervorgang,
  *     ohne zusätzliche Anfrage
  *   - Handeintrag „EK netto von Hand“ (inc/einkaufspreise.php)
@@ -43,13 +43,19 @@ function kr_vk_modus() {
 	return in_array( $modus, array( 'aus', 'trockenlauf', 'an' ), true ) ? $modus : 'trockenlauf';
 }
 
-/** Nach oben runden: unter 10 € auf ,45 oder ,95, sonst auf ,95. */
-function kr_vk_runden( $preis ) {
-	$preis = round( (float) $preis, 6 );
-	if ( $preis < 10 ) {
-		return round( ceil( round( ( $preis - 0.45 ) / 0.5, 6 ) ) * 0.5 + 0.45, 2 );
+/**
+ * Kaufmännisch auf den nächsten Preispunkt runden (unter 10 €: ,45 oder ,95; sonst ,95),
+ * aber nie unter $mindest (Mindestspanne) – dann den nächsthöheren Preispunkt nehmen.
+ */
+function kr_vk_runden( $preis, $mindest = 0.0 ) {
+	$preis   = (float) $preis;
+	$schritt = $preis < 10 ? 0.5 : 1.0;
+	$versatz = $preis < 10 ? 0.45 : 0.95;
+	$wert    = round( round( ( $preis - $versatz ) / $schritt, 6 ) ) * $schritt + $versatz;
+	while ( $wert < (float) $mindest - 0.000001 ) {
+		$wert += $schritt;
 	}
-	return round( ceil( round( $preis - 0.95, 6 ) ) + 0.95, 2 );
+	return round( $wert, 2 );
 }
 
 /** Verkaufspreis für einen EK netto oder null. */
@@ -69,7 +75,7 @@ function kr_vk_berechnen( $ek ) {
 		return null;
 	}
 	$mindest = $ek * (float) $regeln['vorsteuer_faktor'] / ( 1 - (float) $regeln['mindestspanne'] );
-	return kr_vk_runden( max( $ek * $faktor, $mindest ) );
+	return kr_vk_runden( max( $ek * $faktor, $mindest ), $mindest );
 }
 
 function kr_vk_log( $text ) {

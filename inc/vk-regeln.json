@@ -1,5 +1,5 @@
 {
-	"_hinweis": "Verkaufspreis = EK netto × Faktor der Stufe (ab_ek = EK ab diesem Wert), mindestens so hoch, dass nach nicht abziehbarer Vorsteuer (Kleinunternehmer § 19 UStG) die Mindestspanne bleibt; Rundung nach oben auf ,45/,95 (unter 10 €) bzw. ,95. Freigabe Shopbetreiber 27.10.2026. Gleiche Tabelle nutzt tools/elementor-rest/produkte/vk_plan.py.",
+	"_hinweis": "Verkaufspreis = EK netto × Faktor der Stufe (ab_ek = EK ab diesem Wert), mindestens so hoch, dass nach nicht abziehbarer Vorsteuer (Kleinunternehmer § 19 UStG) die Mindestspanne bleibt; kaufmännische Rundung auf ,45/,95 (unter 10 €) bzw. ,95, nie unter der Mindestspanne. Freigabe Shopbetreiber 27.10.2026. Gleiche Tabelle nutzt tools/elementor-rest/produkte/vk_plan.py.",
 	"vorsteuer_faktor": 1.19,
 	"mindestspanne": 0.2,
 	"max_aenderung": 0.3,
