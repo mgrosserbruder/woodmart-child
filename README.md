@@ -6,7 +6,7 @@ WoodMart wird **nicht** ins Repository übernommen oder verändert.
 ```
 woodmart-child/
 ├── style.css            # Child-Theme-Header (Template: woodmart)
-├── functions.php        # Laden der Assets, Mindestbestellwert 40 € (bestehend)
+├── functions.php        # Laden der Assets, Mindestbestellwert 30 €, Mindermengenzuschlag 4,95 € unter 50 €
 ├── screenshot.png
 └── assets/
     ├── css/             # base (Tokens), header, home, shop, product, footer

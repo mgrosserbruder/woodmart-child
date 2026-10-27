@@ -60,16 +60,26 @@ function kr_register_cms_block_elementor_meta() {
 }
 add_action( 'init', 'kr_register_cms_block_elementor_meta', 20 );
 
-// Mindestbestellwert 40 €
+/**
+ * kreativrohlinge.de – Mindestbestellwert und Mindermengenzuschlag (Freigabe Shopbetreiber 27.10.2026).
+ * Grundlage: Gröner & Schulze berechnet je Bestellung 7,90 € netto Versand und unter 25 € netto
+ * Einkaufswert 8 € netto Bearbeitungsgebühr (≈ 47,50 € Verkaufswert). Versand 9,90 € / frei ab 99 €
+ * ist in WooCommerce → Versand eingestellt.
+ */
+const KR_MINDESTBESTELLWERT     = 30;    // darunter keine Bestellung möglich
+const KR_MINDERMENGE_GRENZE     = 50;    // darunter Mindermengenzuschlag
+const KR_MINDERMENGE_ZUSCHLAG   = 4.95;
+
+// Mindestbestellwert
 add_action('woocommerce_checkout_process', 'mindestbestellwert_pruefen');
 add_action('woocommerce_before_cart_contents', 'mindestbestellwert_pruefen');
 add_action('woocommerce_cart_has_errors', 'mindestbestellwert_pruefen');
 function mindestbestellwert_pruefen() {
     global $woocommerce;
-    if ($woocommerce->cart->subtotal < 40) {
+    if ($woocommerce->cart->subtotal < KR_MINDESTBESTELLWERT) {
         wc_add_notice(
-            'Mindestbestellwert ist 40 €. Bitte lege noch ' . 
-            wc_price(40 - $woocommerce->cart->subtotal) . 
+            'Mindestbestellwert ist ' . KR_MINDESTBESTELLWERT . ' €. Bitte lege noch ' .
+            wc_price(KR_MINDESTBESTELLWERT - $woocommerce->cart->subtotal) .
             ' mehr in den Warenkorb.',
             'error'
         );
@@ -80,10 +90,10 @@ add_action('woocommerce_cart_totals_before_order_total', 'mindestbestellwert_hin
 function mindestbestellwert_hinweis_cart() {
     global $woocommerce;
     $subtotal = $woocommerce->cart->subtotal;
-    if ($subtotal < 40) {
-        $rest = wc_price(40 - $subtotal);
-        echo '<tr><td colspan="2" style="color:red;font-weight:bold;padding:10px 0;">
-            ⚠️ Mindestbestellwert 40 € nicht erreicht!<br>
+    if ($subtotal < KR_MINDESTBESTELLWERT) {
+        $rest = wc_price(KR_MINDESTBESTELLWERT - $subtotal);
+        echo '<tr><td colspan="2" style="color:#B3261E;font-weight:bold;padding:10px 0;">
+            Mindestbestellwert ' . KR_MINDESTBESTELLWERT . ' € nicht erreicht.<br>
             <small>Bitte lege noch ' . $rest . ' mehr in den Warenkorb.</small>
         </td></tr>';
     }
@@ -94,14 +104,39 @@ add_action('woocommerce_before_checkout_form', 'mindestbestellwert_hinweis_kasse
 function mindestbestellwert_hinweis_kasse() {
     global $woocommerce;
     $subtotal = $woocommerce->cart->subtotal;
-    if ($subtotal < 40) {
-        $rest_formatted = number_format(40 - $subtotal, 2, ',', '.') . ' €';
-echo '<div style="background:red;color:white;padding:15px;margin-bottom:20px;border-radius:5px;font-weight:bold;">
-    ⚠️ Mindestbestellwert 40 € nicht erreicht!
-    Bitte lege noch <span style="color:black!important;font-weight:bold;">' . $rest_formatted . '</span> mehr in den Warenkorb.
+    if ($subtotal < KR_MINDESTBESTELLWERT) {
+        $rest_formatted = number_format(KR_MINDESTBESTELLWERT - $subtotal, 2, ',', '.') . ' €';
+echo '<div style="background:#B3261E;color:white;padding:15px;margin-bottom:20px;border-radius:5px;font-weight:bold;">
+    Mindestbestellwert ' . KR_MINDESTBESTELLWERT . ' € nicht erreicht.
+    Bitte lege noch <span style="font-weight:bold;">' . $rest_formatted . '</span> mehr in den Warenkorb.
 </div>';
     }
 }
+
+/**
+ * Mindermengenzuschlag: Warenwert ab Mindestbestellwert, aber unter KR_MINDERMENGE_GRENZE.
+ * Läuft für den klassischen und den Block-Warenkorb (Store API rechnet Gebühren über diesen Hook).
+ * Kleinunternehmer: ohne Steuer.
+ */
+function kr_mindermengenzuschlag( $cart ) {
+	if ( is_admin() && ! wp_doing_ajax() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	$warenwert = (float) $cart->get_subtotal();
+	if ( $warenwert > 0 && $warenwert < KR_MINDERMENGE_GRENZE ) {
+		$cart->add_fee( sprintf( 'Mindermengenzuschlag (entfällt ab %d €)', KR_MINDERMENGE_GRENZE ), KR_MINDERMENGE_ZUSCHLAG, false );
+	}
+}
+add_action( 'woocommerce_cart_calculate_fees', 'kr_mindermengenzuschlag' );
+
+/** Hinweis im klassischen Warenkorb, wie viel bis zum Wegfall des Zuschlags fehlt. */
+function kr_mindermenge_hinweis() {
+	$warenwert = (float) WC()->cart->get_subtotal();
+	if ( $warenwert >= KR_MINDESTBESTELLWERT && $warenwert < KR_MINDERMENGE_GRENZE ) {
+		wc_print_notice( sprintf( 'Noch %s bis %d € – dann entfällt der Mindermengenzuschlag von %s.', wc_price( KR_MINDERMENGE_GRENZE - $warenwert ), KR_MINDERMENGE_GRENZE, wc_price( KR_MINDERMENGE_ZUSCHLAG ) ), 'notice' );
+	}
+}
+add_action( 'woocommerce_before_cart_table', 'kr_mindermenge_hinweis' );
 
 /**
  * kreativrohlinge.de – Mindestbestellwert auch für den Block-Warenkorb und die Block-Kasse.
