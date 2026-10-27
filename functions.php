@@ -186,6 +186,7 @@ add_action( 'send_headers', 'kr_sicherheits_header' );
  */
 require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
 require_once get_stylesheet_directory() . '/inc/einkaufspreise.php';
+require_once get_stylesheet_directory() . '/inc/verkaufspreise.php';
 
 /**
  * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.

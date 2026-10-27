@@ -43,7 +43,9 @@ function kr_ek_marge( WC_Product $product, $ek ) {
 	if ( $vk_netto <= 0 ) {
 		return null;
 	}
-	$euro = $vk_netto - $ek;
+	// Kleinunternehmer (§ 19 UStG): Vorsteuer nicht abziehbar – der EK kostet netto × 1,19.
+	$faktor = function_exists( 'kr_vk_regeln' ) && ! empty( kr_vk_regeln()['vorsteuer_faktor'] ) ? (float) kr_vk_regeln()['vorsteuer_faktor'] : 1.19;
+	$euro   = $vk_netto - $ek * $faktor;
 	return array( $euro, $euro / $vk_netto * 100 );
 }
 
@@ -76,7 +78,7 @@ function kr_ek_ist_manuell( $product_id ) {
  */
 function kr_ek_manuell_speichern( $product_id, $roh ) {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		return;
+		return false;
 	}
 	$roh     = trim( (string) wc_clean( wp_unslash( $roh ) ) );
 	$manuell = kr_ek_ist_manuell( $product_id );
@@ -86,21 +88,38 @@ function kr_ek_manuell_speichern( $product_id, $roh ) {
 			foreach ( array( KR_EK_NETTO, KR_EK_STAND, KR_EK_QUELLE, KR_EK_MANUELL ) as $key ) {
 				delete_post_meta( $product_id, $key );
 			}
+			return true;
 		}
-		return;
+		return false;
 	}
 
 	$wert = wc_format_decimal( $roh, 2 );
 	if ( ! is_numeric( $wert ) || (float) $wert < 0 ) {
-		return;
+		return false;
 	}
 	if ( $manuell && abs( (float) get_post_meta( $product_id, KR_EK_NETTO, true ) - (float) $wert ) < 0.005 ) {
-		return; // unverändert
+		return false; // unverändert
 	}
 	update_post_meta( $product_id, KR_EK_NETTO, $wert );
 	update_post_meta( $product_id, KR_EK_MANUELL, $wert );
 	update_post_meta( $product_id, KR_EK_QUELLE, 'manuell' );
 	update_post_meta( $product_id, KR_EK_STAND, current_time( 'Y-m-d' ) );
+	return true;
+}
+
+/**
+ * Nach dem Speichern im Backend: Häkchen „VK von Hand“ übernehmen und – wenn sich der EK geändert hat
+ * oder das Häkchen entfernt wurde – den VK neu berechnen (inc/verkaufspreise.php).
+ */
+function kr_ek_vk_folgen( $product_id, $vk_manuell, $ek_geaendert ) {
+	if ( ! function_exists( 'kr_vk_haekchen_speichern' ) ) {
+		return;
+	}
+	$vorher = get_post_meta( $product_id, KR_VK_MANUELL, true );
+	kr_vk_haekchen_speichern( $product_id, $vk_manuell );
+	if ( $ek_geaendert || ( 'yes' === $vorher && 'no' === $vk_manuell ) ) {
+		kr_vk_nach_handeintrag( $product_id );
+	}
 }
 
 /** Eingabefeld für den Handeintrag (vorbelegt nur mit einem eigenen Handwert). */
@@ -112,6 +131,9 @@ function kr_ek_eingabefeld( $product_id, $name ) {
 		esc_attr( $name ),
 		esc_attr( $wert )
 	);
+	if ( function_exists( 'kr_vk_haekchen' ) ) {
+		kr_vk_haekchen( $product_id, str_replace( 'kr_ek_manuell', 'kr_vk_manuell', $name ) );
+	}
 }
 
 /** Infokasten mit EK, Staffel, Marge und Stand (Produkt- und Variantenbearbeitung). */
@@ -165,7 +187,8 @@ add_action( 'woocommerce_product_options_pricing', function () {
 // Speichern (einfache Produkte) – WooCommerce hat Nonce und Rechte beim Speichern bereits geprüft.
 add_action( 'woocommerce_process_product_meta', function ( $post_id ) {
 	if ( isset( $_POST['kr_ek_manuell'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- geprüft von WooCommerce
-		kr_ek_manuell_speichern( $post_id, $_POST['kr_ek_manuell'] ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- in kr_ek_manuell_speichern bereinigt
+		$geaendert = kr_ek_manuell_speichern( $post_id, $_POST['kr_ek_manuell'] ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- in kr_ek_manuell_speichern bereinigt
+		kr_ek_vk_folgen( $post_id, isset( $_POST['kr_vk_manuell'] ) ? 'yes' : 'no', $geaendert ); // phpcs:ignore WordPress.Security.NonceVerification
 	}
 } );
 
@@ -183,7 +206,8 @@ add_action( 'woocommerce_variation_options_pricing', function ( $loop, $variatio
 // Speichern (Varianten) – WooCommerce prüft Nonce und Rechte beim Speichern der Varianten.
 add_action( 'woocommerce_save_product_variation', function ( $variation_id, $i ) {
 	if ( isset( $_POST['kr_ek_manuell_var'][ $i ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- geprüft von WooCommerce
-		kr_ek_manuell_speichern( $variation_id, $_POST['kr_ek_manuell_var'][ $i ] ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- in kr_ek_manuell_speichern bereinigt
+		$geaendert = kr_ek_manuell_speichern( $variation_id, $_POST['kr_ek_manuell_var'][ $i ] ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- in kr_ek_manuell_speichern bereinigt
+		kr_ek_vk_folgen( $variation_id, isset( $_POST['kr_vk_manuell_var'][ $i ] ) ? 'yes' : 'no', $geaendert ); // phpcs:ignore WordPress.Security.NonceVerification
 	}
 }, 10, 2 );
 
