@@ -445,6 +445,21 @@
 	text-transform: none;
 }
 
+/* Reiter linksbündig über dem Text (WoodMart zentriert sie standardmäßig: text-center / --wd-align) */
+html body .elementor-widget-wd_single_product_tabs,
+html body .woocommerce-tabs {
+	--wd-align: flex-start;
+	text-align: left;
+}
+
+html body .woocommerce-tabs .wd-nav-wrapper,
+html body .woocommerce-tabs .wd-nav-tabs-wrapper,
+html body .woocommerce-tabs .wd-nav-tabs {
+	justify-content: flex-start;
+	text-align: left;
+	margin-inline: 0;
+}
+
 .woocommerce-tabs .wd-nav-tabs > li > a:hover {
 	color: var(--kr-color-primary);
 }
