@@ -329,6 +329,12 @@ html body .wd-footer {
 	background-color: #2E1B11;
 }
 
+/* Der Footer (cms_block 1072) enthält den Widerrufsknopf selbst – den zusätzlichen Knopf des Plugins dann
+   nicht doppelt zeigen. Ohne Marken-Footer bleibt der Plugin-Knopf sichtbar (Regeln darunter). */
+html body:has(.kr-footer__widerruf) p.eu-owb-order-withdraw-from-contract-button {
+	display: none;
+}
+
 /* Gesetzlicher Widerrufsknopf (Plugin „EU Order Withdrawal Button“, nach dem Footer ausgegeben):
    bleibt sichtbar, sitzt aber als Leiste im Footer-Braun statt als grauer Kasten auf Weiß. */
 html body p.eu-owb-order-withdraw-from-contract-button {

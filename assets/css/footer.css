@@ -70,6 +70,34 @@
 
 .kr-footer__bottom p { margin: 0; }
 
+/* Gesetzlicher Widerrufsknopf (fester Bestandteil des Footers, damit er auf jeder Seite steht) */
+.kr-footer__widerruf {
+	display: flex;
+	justify-content: center;
+	padding-top: 20px;
+}
+
+.kr-footer a.kr-footer__widerruf-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 8px 20px;
+	border: 1px solid rgba(246, 238, 230, .45);
+	border-radius: 999px;
+	color: #F6EEE6;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color var(--kr-transition), border-color var(--kr-transition), color var(--kr-transition);
+}
+
+.kr-footer a.kr-footer__widerruf-btn:hover,
+.kr-footer a.kr-footer__widerruf-btn:focus-visible {
+	border-color: #C98B63;
+	background-color: #C98B63;
+	color: #2E1B11;
+}
+
 .kr-footer__title {
 	margin: 0 0 14px;
 	font-size: 16px;
