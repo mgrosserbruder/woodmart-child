@@ -621,6 +621,68 @@
 	}
 }
 
+/* Echte Suchleiste (assets/js/suche.js) statt Symbol mit Vollbildsuche – nur Desktop.
+   Mobil bleibt das WoodMart-Suchsymbol (Vollbildsuche passt dort). */
+.kr-suche { display: none; }
+
+@media (min-width: 1025px) {
+	html body .whb-header .whb-col-center .wd-header-search.kr-suche-aktiv > a { display: none; }
+
+	.whb-header .wd-header-search.kr-suche-aktiv .kr-suche {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		height: 48px;
+		padding-inline: 20px 5px;
+		border: 1px solid var(--kr-color-border);
+		border-radius: 999px;
+		background-color: var(--kr-color-bg-alt);
+		transition: border-color var(--kr-transition), background-color var(--kr-transition), box-shadow var(--kr-transition);
+	}
+
+	.whb-header .kr-suche:focus-within {
+		border-color: var(--kr-color-primary);
+		background-color: #FFFFFF;
+		box-shadow: 0 0 0 3px rgba(143, 82, 48, .12);
+	}
+
+	html body .whb-header .kr-suche .kr-suche__feld {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		color: var(--kr-color-heading);
+		font-size: 15px;
+		outline: none;
+	}
+
+	.whb-header .kr-suche .kr-suche__feld::placeholder { color: var(--kr-color-muted); opacity: 1; }
+	.whb-header .kr-suche .kr-suche__feld::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+	html body .whb-header .kr-suche .kr-suche__knopf {
+		display: grid;
+		place-items: center;
+		flex: 0 0 38px;
+		width: 38px;
+		height: 38px;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background-color: var(--kr-color-cta);
+		color: var(--kr-color-cta-text);
+		cursor: pointer;
+		transition: background-color var(--kr-transition);
+	}
+
+	html body .whb-header .kr-suche .kr-suche__knopf:hover,
+	html body .whb-header .kr-suche .kr-suche__knopf:focus-visible { background-color: var(--kr-color-cta-hover); }
+}
+
 /* Warenkorb (WoodMart „Design 7“): Kupfer-Fläche statt Schwarz.
    WoodMart färbt die Fläche über --wd-primary-color; der Header Builder setzt dafür eine eigene
    Farbe am Element – deshalb Variable UND Fläche mit erhöhter Spezifität setzen. */

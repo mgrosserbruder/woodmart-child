@@ -31,9 +31,11 @@ function kr_enqueue_design_assets() {
 		$deps = array( 'kr-base' );
 	}
 
-	$js = '/assets/js/footer.js';
-	if ( file_exists( $dir . $js ) ) {
-		wp_enqueue_script( 'kr-footer', $uri . $js, array(), filemtime( $dir . $js ), true );
+	foreach ( array( 'footer', 'suche' ) as $script ) {
+		$js = '/assets/js/' . $script . '.js';
+		if ( file_exists( $dir . $js ) ) {
+			wp_enqueue_script( 'kr-' . $script, $uri . $js, array(), filemtime( $dir . $js ), true );
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'kr_enqueue_design_assets', 10020 );
