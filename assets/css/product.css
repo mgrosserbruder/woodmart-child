@@ -774,3 +774,53 @@ html body .woocommerce-tabs .wd-nav-tabs {
 	line-height: 1.6;
 	color: var(--kr-color-muted);
 }
+
+/* Mengenrabatt-Tabelle über dem Warenkorb-Knopf (inc/mengenrabatt.php) */
+.kr-mengenrabatt {
+	margin: 0 0 20px;
+	padding: 14px 16px;
+	border: 1px solid var(--kr-color-border);
+	border-radius: var(--kr-radius);
+	background-color: var(--kr-color-bg-alt);
+}
+
+.kr-mengenrabatt__titel {
+	margin: 0 0 8px;
+	font-weight: 600;
+	color: var(--kr-color-heading);
+}
+
+.kr-mengenrabatt__titel span {
+	font-weight: 400;
+	font-size: 13px;
+	color: var(--kr-color-muted);
+}
+
+.kr-mengenrabatt table {
+	width: 100%;
+	margin: 0;
+	border: 0;
+}
+
+.kr-mengenrabatt th,
+.kr-mengenrabatt td {
+	padding: 6px 0;
+	border: 0;
+	border-top: 1px solid var(--kr-color-border);
+	font-size: 14px;
+	text-align: left;
+	background: none;
+}
+
+.kr-mengenrabatt tr:first-child th,
+.kr-mengenrabatt tr:first-child td { border-top: 0; }
+
+.kr-mengenrabatt th { font-weight: 600; color: var(--kr-color-heading); }
+.kr-mengenrabatt td:nth-child(2) { color: var(--kr-color-cta); font-weight: 600; }
+.kr-mengenrabatt td:last-child { text-align: right; }
+
+.kr-mengenrabatt__hinweis {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: var(--kr-color-muted);
+}

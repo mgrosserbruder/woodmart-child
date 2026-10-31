@@ -225,6 +225,7 @@ require_once get_stylesheet_directory() . '/inc/kategorie-zuordnung.php';
 require_once get_stylesheet_directory() . '/inc/einkaufspreise.php';
 require_once get_stylesheet_directory() . '/inc/verkaufspreise.php';
 require_once get_stylesheet_directory() . '/inc/produkt-reiter.php';
+require_once get_stylesheet_directory() . '/inc/mengenrabatt.php';
 
 /**
  * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.

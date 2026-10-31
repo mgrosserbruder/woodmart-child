@@ -1,0 +1,9 @@
+{
+	"_hinweis": "Mengenrabatt je Produkt (Varianten eines Produkts zählen zusammen, z. B. verschiedene Größen). Rabatt wird so begrenzt, dass nach EK × vorsteuer_faktor (Kleinunternehmer) mindestens mindestspanne vom rabattierten Preis bleibt; ohne EK kein Rabatt. Freigabe Shopbetreiber 31.10.2026.",
+	"mindestspanne": 0.15,
+	"stufen": [
+		{ "ab": 10, "rabatt": 0.05 },
+		{ "ab": 25, "rabatt": 0.08 },
+		{ "ab": 50, "rabatt": 0.12 }
+	]
+}
