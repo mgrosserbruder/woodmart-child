@@ -101,7 +101,7 @@ function kr_mr_positionshinweis( $daten, $item ) {
 	if ( ! empty( $item['kr_mr'] ) ) {
 		$daten[] = array(
 			'key'   => 'Mengenrabatt',
-			'value' => sprintf( '−%d %% (statt %s)', $item['kr_mr'][0], wp_strip_all_tags( wc_price( $item['kr_mr'][1] ) ) ),
+			'value' => sprintf( '−%d %% (statt %s)', $item['kr_mr'][0], html_entity_decode( wp_strip_all_tags( wc_price( $item['kr_mr'][1] ) ), ENT_QUOTES, 'UTF-8' ) ),
 		);
 	}
 	return $daten;
