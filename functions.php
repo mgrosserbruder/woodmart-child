@@ -309,3 +309,25 @@ function kr_widget_titel_deutsch( $title ) {
 	return $titel[ trim( (string) $title ) ] ?? $title;
 }
 add_filter( 'widget_title', 'kr_widget_titel_deutsch', 20 );
+
+/**
+ * kreativrohlinge.de – Vorschau: Entwürfe in Shop, Kategorien und Produktsuche für angemeldete
+ * Administratoren/Shop-Manager anzeigen, damit sich Kategorien prüfen lassen, bevor die Artikel
+ * veröffentlicht werden. Nur auf Staging; Besucher sehen weiterhin ausschließlich veröffentlichte
+ * Artikel. Artikel mit Katalog-Sichtbarkeit „versteckt“ bleiben verborgen. Ändert keine Produktdaten.
+ */
+function kr_entwuerfe_vorschau( $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+	if ( 'staging.kreativrohlinge.de' !== wp_parse_url( home_url(), PHP_URL_HOST ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return;
+	}
+	$produktliste = $query->is_post_type_archive( 'product' )
+		|| $query->is_tax( array( 'product_cat', 'product_tag', 'product_brand' ) )
+		|| ( $query->is_search() && 'product' === $query->get( 'post_type' ) );
+	if ( $produktliste ) {
+		$query->set( 'post_status', array( 'publish', 'private', 'draft', 'pending' ) );
+	}
+}
+add_action( 'pre_get_posts', 'kr_entwuerfe_vorschau', 20 );
