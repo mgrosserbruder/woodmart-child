@@ -260,6 +260,31 @@
 	transition: opacity var(--kr-transition);
 }
 
+/* Ganze Kachel klickbar: Link im Titel, Klickfläche über die Karte gespannt */
+.kr-usp__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.kr-usp__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+}
+
+.kr-usp:focus-within {
+	border-color: var(--kr-color-brand);
+	box-shadow: var(--kr-shadow-card-hover);
+	outline: 2px solid var(--kr-color-primary);
+	outline-offset: 2px;
+}
+
+.kr-usp__link:focus-visible { outline: none; }
+
+.kr-usp:hover .kr-usp__link { color: var(--kr-color-primary); }
+
 .kr-usp:hover {
 	border-color: var(--kr-color-brand);
 	box-shadow: var(--kr-shadow-card-hover);
