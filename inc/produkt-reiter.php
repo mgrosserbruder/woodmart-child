@@ -162,3 +162,195 @@ function kr_reiter_ordnen( $tabs ) {
 	return $tabs;
 }
 add_filter( 'woocommerce_product_tabs', 'kr_reiter_ordnen', 98 );
+
+/**
+ * Importierte Beschreibung für die Anzeige zerlegen (Ergebnis je Produkt zwischengespeichert):
+ *   beschreibung  – ohne Hersteller-Tabelle, „Herstellerangaben“-Absatz, Druckdaten- und Eigenschaften-Block
+ *   verarbeitung  – Druckdaten (Temperatur, Druck, Zeit, Manschette) samt Hinweis, als HTML
+ *   eigenschaften – Zeilen aus dem Block „Eigenschaften“ (z. B. Transfertechnik), Bezeichnung => Wert
+ */
+function kr_reiter_beschreibung_zerlegen( $product ) {
+	static $cache = array();
+	if ( ! $product instanceof WC_Product ) {
+		return null;
+	}
+	$id = $product->get_id();
+	if ( isset( $cache[ $id ] ) ) {
+		return $cache[ $id ];
+	}
+	$html     = (string) $product->get_description();
+	$ergebnis = array( 'beschreibung' => $html, 'verarbeitung' => '', 'eigenschaften' => array() );
+	if ( '' === trim( $html ) || ! class_exists( 'DOMDocument' ) ) {
+		return $cache[ $id ] = $ergebnis;
+	}
+
+	$dom   = new DOMDocument();
+	$alt   = libxml_use_internal_errors( true );
+	$dom->loadHTML( '<?xml encoding="utf-8" ?><div id="kr-wurzel">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $alt );
+	$xp    = new DOMXPath( $dom );
+	$wurzel = $dom->getElementById( 'kr-wurzel' );
+	if ( ! $wurzel ) {
+		return $cache[ $id ] = $ergebnis;
+	}
+
+	$text = function ( $knoten ) {
+		return trim( preg_replace( '/\s+/u', ' ', str_replace( "\xc2\xa0", ' ', $knoten->textContent ) ) );
+	};
+	// Höchster Vorfahr (unterhalb der Wurzel), der nichts anderes enthält als dieses Element
+	$huelle = function ( $knoten ) use ( $text, $wurzel ) {
+		$eigen = $text( $knoten );
+		while ( $knoten->parentNode && $knoten->parentNode !== $wurzel && $text( $knoten->parentNode ) === $eigen ) {
+			$knoten = $knoten->parentNode;
+		}
+		return $knoten;
+	};
+	$zeilen = function ( $tabelle ) use ( $xp, $text ) {
+		$liste = array();
+		foreach ( $xp->query( './/tr', $tabelle ) as $tr ) {
+			$zellen = $xp->query( './th|./td', $tr );
+			if ( $zellen->length >= 2 ) {
+				$liste[ $text( $zellen->item( 0 ) ) ] = $text( $zellen->item( 1 ) );
+			}
+		}
+		return $liste;
+	};
+	$entfernen = array();
+
+	// Druckdaten / Verarbeitungshinweise
+	$druck = $dom->getElementById( 'druckdaten' );
+	if ( ! $druck ) {
+		foreach ( $xp->query( '//table' ) as $t ) {
+			if ( isset( $zeilen( $t )['Temperatur'] ) ) {
+				$druck = $t->parentNode;
+				break;
+			}
+		}
+	}
+	if ( $druck ) {
+		$teile = '';
+		foreach ( $xp->query( './/table', $druck ) as $t ) {
+			$teile .= '<table class="kr-verarbeitung woocommerce-product-attributes shop_attributes"><tbody>';
+			foreach ( $zeilen( $t ) as $k => $v ) {
+				$teile .= '<tr><th>' . esc_html( $k ) . '</th><td>' . esc_html( $v ) . '</td></tr>';
+			}
+			$teile .= '</tbody></table>';
+		}
+		foreach ( $xp->query( './/*[self::small or self::p or self::div][contains(normalize-space(.), "Hinweis")][not(.//table)]', $druck ) as $h ) {
+			$teile .= '<p class="kr-verarbeitung-hinweis">' . esc_html( $text( $h ) ) . '</p>';
+			break;
+		}
+		$ergebnis['verarbeitung'] = $teile;
+		$entfernen[]              = $huelle( $druck );
+	}
+
+	// Block „Eigenschaften“
+	$eig = $dom->getElementById( 'eigenschaften' );
+	if ( $eig ) {
+		foreach ( $xp->query( './/table', $eig ) as $t ) {
+			$ergebnis['eigenschaften'] += $zeilen( $t );
+		}
+		$entfernen[] = $huelle( $eig );
+	}
+
+	// Kleine Tabelle nur mit Hersteller/Material/Grammatur
+	foreach ( $xp->query( '//table' ) as $t ) {
+		$z = $zeilen( $t );
+		if ( $z && ! array_diff( array_keys( $z ), array( 'Hersteller', 'Material', 'Grammatur' ) ) ) {
+			$entfernen[] = $huelle( $t );
+		}
+	}
+	// Absatz „Herstellerangaben …“
+	foreach ( $xp->query( '//p[strong or b]' ) as $p ) {
+		if ( 0 === strpos( $text( $p ), 'Herstellerangaben' ) ) {
+			$entfernen[] = $p;
+		}
+	}
+
+	foreach ( $entfernen as $knoten ) {
+		if ( $knoten->parentNode ) {
+			$knoten->parentNode->removeChild( $knoten );
+		}
+	}
+	// Leere Absätze/Container aufräumen
+	do {
+		$leer = array();
+		foreach ( $xp->query( '//p|//div[not(@id="kr-wurzel")]' ) as $k ) {
+			if ( '' === $text( $k ) && ! $xp->query( './/img|.//iframe|.//video|.//table', $k )->length ) {
+				$leer[] = $k;
+			}
+		}
+		foreach ( $leer as $k ) {
+			$k->parentNode->removeChild( $k );
+		}
+	} while ( $leer );
+
+	$neu = '';
+	foreach ( $wurzel->childNodes as $kind ) {
+		$neu .= $dom->saveHTML( $kind );
+	}
+	$ergebnis['beschreibung'] = trim( str_replace( 'Geeignet fuer', 'Geeignet für', $neu ) );
+	return $cache[ $id ] = $ergebnis;
+}
+
+/** Beschreibung im Reiter „Beschreibung“ ohne die ausgelagerten Teile anzeigen. */
+function kr_reiter_beschreibung_inhalt() {
+	global $product;
+	$teile = kr_reiter_beschreibung_zerlegen( $product );
+	echo '<div class="kr-beschreibung">' . wp_kses_post( wpautop( $teile ? $teile['beschreibung'] : '' ) ) . '</div>';
+}
+
+/** Reiter „Verarbeitungshinweise“. */
+function kr_reiter_verarbeitung_inhalt() {
+	global $product;
+	$teile = kr_reiter_beschreibung_zerlegen( $product );
+	echo '<div class="kr-verarbeitung-wrap">' . wp_kses_post( $teile['verarbeitung'] ) . '</div>';
+}
+
+/** Zusatzzeilen aus dem alten Eigenschaften-Block (z. B. Transfertechnik) in die Eigenschaften-Tabelle. */
+function kr_reiter_eigenschaften_aus_beschreibung( $zeilen, $product ) {
+	$teile = kr_reiter_beschreibung_zerlegen( $product );
+	if ( ! $teile ) {
+		return $zeilen;
+	}
+	$vorhanden = array_map( function ( $z ) {
+		return wp_strip_all_tags( $z['label'] );
+	}, $zeilen );
+	foreach ( $teile['eigenschaften'] as $bezeichnung => $wert ) {
+		if ( 'Hersteller' === $bezeichnung || in_array( $bezeichnung, $vorhanden, true ) || '' === $wert ) {
+			continue; // Hersteller steht im Reiter „Herstellerangaben“
+		}
+		$zeilen[ 'kr_' . sanitize_key( $bezeichnung ) ] = array( 'label' => esc_html( $bezeichnung ), 'value' => esc_html( $wert ) );
+	}
+	return $zeilen;
+}
+add_filter( 'woocommerce_display_product_attributes', 'kr_reiter_eigenschaften_aus_beschreibung', 25, 2 );
+
+/** Beschreibungs- und Verarbeitungs-Reiter einhängen (nach kr_reiter_ordnen). */
+function kr_reiter_beschreibung_reiter( $tabs ) {
+	global $product;
+	$teile = kr_reiter_beschreibung_zerlegen( $product );
+	if ( ! $teile ) {
+		return $tabs;
+	}
+	if ( isset( $tabs['description'] ) ) {
+		$tabs['description']['callback'] = 'kr_reiter_beschreibung_inhalt';
+	}
+	if ( '' !== $teile['verarbeitung'] ) {
+		$tabs['kr_verarbeitung'] = array(
+			'title'    => 'Verarbeitungshinweise',
+			'priority' => 25,
+			'callback' => 'kr_reiter_verarbeitung_inhalt',
+		);
+	}
+	if ( $teile['eigenschaften'] && ! isset( $tabs['additional_information'] ) ) {
+		$tabs['additional_information'] = array(
+			'title'    => 'Eigenschaften',
+			'priority' => 20,
+			'callback' => 'woocommerce_product_additional_information_tab',
+		);
+	}
+	return $tabs;
+}
+add_filter( 'woocommerce_product_tabs', 'kr_reiter_beschreibung_reiter', 99 );

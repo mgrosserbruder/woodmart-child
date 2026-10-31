@@ -766,3 +766,11 @@ html body .woocommerce-tabs .wd-nav-tabs {
 		white-space: nowrap;
 	}
 }
+
+/* Reiter „Verarbeitungshinweise“ (inc/produkt-reiter.php): Tabelle wie Eigenschaften, Hinweis klein */
+.kr-verarbeitung-wrap .kr-verarbeitung-hinweis {
+	margin-top: 16px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--kr-color-muted);
+}
