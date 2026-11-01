@@ -360,8 +360,28 @@ add_filter( 'woocommerce_product_tabs', 'kr_reiter_beschreibung_reiter', 99 );
  * mit leerer Option). WooCommerce verlangt dafür eine Auswahl, die es nicht gibt („Bitte wähle
  * Produktoptionen aus“). Nur Anzeige im Shop – im Backend und über die REST-API bleiben die Daten unverändert.
  */
+/**
+ * Gilt im Shop einschließlich der Hintergrund-Anfragen beim „In den Warenkorb“ (admin-ajax von der
+ * Shopseite, wc-ajax, Store API) – sonst prüft WooCommerce dort das leere Merkmal weiter als Pflichtfeld.
+ * Nicht im Backend (auch nicht in dessen AJAX-Anfragen) und nicht in der wc/v3-REST-API (n8n).
+ */
+function kr_merkmal_filter_aktiv() {
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+		$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : (string) ( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		return false !== strpos( $route, '/wc/store' );
+	}
+	if ( is_admin() ) {
+		if ( ! wp_doing_ajax() ) {
+			return false;
+		}
+		$herkunft = (string) wp_get_referer();
+		return '' !== $herkunft && false === strpos( $herkunft, '/wp-admin/' );
+	}
+	return true;
+}
+
 function kr_leere_merkmale_ausblenden( $attribute, $product ) {
-	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+	if ( ! kr_merkmal_filter_aktiv() ) {
 		return $attribute;
 	}
 	foreach ( $attribute as $schluessel => $merkmal ) {
