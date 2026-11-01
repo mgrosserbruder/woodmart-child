@@ -31,7 +31,7 @@ function kr_enqueue_design_assets() {
 		$deps = array( 'kr-base' );
 	}
 
-	foreach ( array( 'footer', 'suche' ) as $script ) {
+	foreach ( array( 'footer', 'suche', 'produkt' ) as $script ) {
 		$js = '/assets/js/' . $script . '.js';
 		if ( file_exists( $dir . $js ) ) {
 			wp_enqueue_script( 'kr-' . $script, $uri . $js, array(), filemtime( $dir . $js ), true );

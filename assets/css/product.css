@@ -824,3 +824,9 @@ html body .woocommerce-tabs .wd-nav-tabs {
 	font-size: 12px;
 	color: var(--kr-color-muted);
 }
+
+/* Variantenauswahl: Merkmal mit nur einer Möglichkeit ist vorausgewählt und ausgeblendet (assets/js/produkt.js) */
+.variations .kr-merkmal-fest,
+.variations tr.kr-merkmal-fest {
+	display: none !important;
+}

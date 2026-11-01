@@ -354,3 +354,25 @@ function kr_reiter_beschreibung_reiter( $tabs ) {
 	return $tabs;
 }
 add_filter( 'woocommerce_product_tabs', 'kr_reiter_beschreibung_reiter', 99 );
+
+/**
+ * Leere Merkmale im Shop ausblenden: Importierte Produkte haben teils ein Merkmal ohne Wert (z. B. „Größe“
+ * mit leerer Option). WooCommerce verlangt dafür eine Auswahl, die es nicht gibt („Bitte wähle
+ * Produktoptionen aus“). Nur Anzeige im Shop – im Backend und über die REST-API bleiben die Daten unverändert.
+ */
+function kr_leere_merkmale_ausblenden( $attribute, $product ) {
+	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return $attribute;
+	}
+	foreach ( $attribute as $schluessel => $merkmal ) {
+		if ( ! $merkmal instanceof WC_Product_Attribute ) {
+			continue;
+		}
+		$werte = $merkmal->is_taxonomy() ? $merkmal->get_options() : array_filter( array_map( 'trim', (array) $merkmal->get_options() ), 'strlen' );
+		if ( ! $werte ) {
+			unset( $attribute[ $schluessel ] );
+		}
+	}
+	return $attribute;
+}
+add_filter( 'woocommerce_product_get_attributes', 'kr_leere_merkmale_ausblenden', 20, 2 );
