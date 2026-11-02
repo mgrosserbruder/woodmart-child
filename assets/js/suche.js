@@ -21,7 +21,7 @@
 		form.innerHTML =
 			'<label class="screen-reader-text" for="kr-suche-feld">Produkte suchen</label>' +
 			'<input type="search" id="kr-suche-feld" class="kr-suche__feld" name="s" autocomplete="off" ' +
-			'placeholder="Rohling, Material oder Artikelnummer suchen …">' +
+			'placeholder="Rohling oder Material suchen …">' +
 			'<input type="hidden" name="post_type" value="product">' +
 			'<button type="submit" class="kr-suche__knopf" aria-label="Suchen">' +
 			'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +

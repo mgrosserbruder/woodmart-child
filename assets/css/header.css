@@ -587,7 +587,7 @@
 	}
 
 	.whb-header .whb-col-center .wd-header-search.wd-style-icon > a::after {
-		content: "Rohling, Material oder Artikelnummer suchen …";
+		content: "Rohling oder Material suchen …";
 		order: 1;
 		flex: 1 1 auto;
 		font-size: 15px;

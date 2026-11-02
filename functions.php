@@ -332,3 +332,16 @@ function kr_entwuerfe_vorschau( $query ) {
 	}
 }
 add_action( 'pre_get_posts', 'kr_entwuerfe_vorschau', 20 );
+
+/**
+ * kreativrohlinge.de – Artikelnummer (SKU) im Shop nur für Administratoren/Shop-Manager anzeigen.
+ * Die SKUs sind die Artikelnummern des Lieferanten (Gröner & Schulze). Backend und REST-API
+ * (n8n-Abgleich über SKUs) bleiben unverändert.
+ */
+function kr_artikelnummer_nur_intern( $aktiv ) {
+	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || current_user_can( 'manage_woocommerce' ) ) {
+		return $aktiv;
+	}
+	return false;
+}
+add_filter( 'wc_product_sku_enabled', 'kr_artikelnummer_nur_intern' );
