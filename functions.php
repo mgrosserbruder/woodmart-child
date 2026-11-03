@@ -346,3 +346,22 @@ function kr_artikelnummer_nur_intern( $aktiv ) {
 	return false;
 }
 add_filter( 'wc_product_sku_enabled', 'kr_artikelnummer_nur_intern' );
+
+/**
+ * kreativrohlinge.de – Domain-Umstellung (Go-live „Weg B“): „Website-Adresse“ (Option home) zusätzlich zur
+ * „WordPress-Adresse“ (url/siteurl) über /wp/v2/settings setzbar machen (nur mit manage_options, wie alle
+ * Einstellungen dort). Nach der Umstellung kann dieser Block wieder entfallen.
+ */
+function kr_home_url_einstellung() {
+	register_setting(
+		'general',
+		'home',
+		array(
+			'type'              => 'string',
+			'description'       => 'Website-Adresse (URL)',
+			'sanitize_callback' => 'esc_url_raw',
+			'show_in_rest'      => array( 'name' => 'kr_home', 'schema' => array( 'format' => 'uri' ) ),
+		)
+	);
+}
+add_action( 'rest_api_init', 'kr_home_url_einstellung' );
