@@ -17,7 +17,7 @@
  * - Produkte mit Meta `_kr_kategorie_manuell` = 'yes' werden nie automatisch geändert.
  * - Ziel-Kategorien werden NIE angelegt. Fehlt ein Slug, wird die Regel übergangen (bzw. die
  *   „ausweich“-Kategorie genutzt, falls diese existiert).
- * - Aktiv standardmäßig nur auf staging.kreativrohlinge.de; überall sonst nur per Konstante
+ * - Aktiv standardmäßig auf staging.kreativrohlinge.de und (nach der Domain-Umstellung) kreativrohlinge.de; sonst nur per Konstante
  *   KR_KATEGORIE_ZUORDNUNG, Option kr_kategorie_zuordnung = 'yes' oder Filter
  *   `kr_kategorie_zuordnung_aktiv`.
  * - Standard ist der Trockenlauf: es wird nur protokolliert (WooCommerce > Status > Protokolle,
@@ -35,6 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const KR_KATEGORIE_STAGING_HOST = 'staging.kreativrohlinge.de';
+// Seit der Domain-Umstellung (Go-live „Weg B“) läuft dieselbe Installation unter der Hauptdomain
+const KR_KATEGORIE_HOSTS = array( 'staging.kreativrohlinge.de', 'kreativrohlinge.de', 'www.kreativrohlinge.de' );
 const KR_KATEGORIE_META_MANUELL = '_kr_kategorie_manuell';
 const KR_KATEGORIE_LOG_QUELLE   = 'kr-kategorie-zuordnung';
 
@@ -46,7 +48,7 @@ const KR_KATEGORIE_LOG_QUELLE   = 'kr-kategorie-zuordnung';
  */
 function kr_kategorie_zuordnung_aktiv() {
 	$host  = wp_parse_url( home_url(), PHP_URL_HOST );
-	$aktiv = ( KR_KATEGORIE_STAGING_HOST === $host );
+	$aktiv = in_array( $host, KR_KATEGORIE_HOSTS, true );
 
 	if ( defined( 'KR_KATEGORIE_ZUORDNUNG' ) ) {
 		$aktiv = (bool) KR_KATEGORIE_ZUORDNUNG;

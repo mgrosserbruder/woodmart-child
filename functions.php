@@ -321,7 +321,8 @@ function kr_entwuerfe_vorschau( $query ) {
 	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
 	}
-	if ( 'staging.kreativrohlinge.de' !== wp_parse_url( home_url(), PHP_URL_HOST ) || ! current_user_can( 'manage_woocommerce' ) ) {
+	// Bis zur Shop-Eröffnung auch unter der Hauptdomain (gleiche Installation, Domain-Umstellung „Weg B“)
+	if ( ! in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'staging.kreativrohlinge.de', 'kreativrohlinge.de', 'www.kreativrohlinge.de' ), true ) || ! current_user_can( 'manage_woocommerce' ) ) {
 		return;
 	}
 	$produktliste = $query->is_post_type_archive( 'product' )
