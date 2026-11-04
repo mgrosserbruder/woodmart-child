@@ -1,0 +1,155 @@
+/* kreativrohlinge.de – Wartungsseite (inc/wartungsseite.php), eigenständig ohne Theme-CSS und ohne externe Schriften */
+:root {
+	--braun: #3B2314;
+	--text: #4A3F38;
+	--grau: #6F635A;
+	--kupfer: #9A5A35;
+	--kupfer-dunkel: #7A4426;
+	--kupfer-hell: #C98B63;
+	--creme: #F8F4EE;
+	--tint: #F6EEE6;
+	--rand: #E6DCD0;
+	--footer: #2E1B11;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background:
+		radial-gradient(circle at 12% 18%, rgba(201, 139, 99, .16) 0 180px, transparent 181px),
+		radial-gradient(circle at 88% 82%, rgba(201, 139, 99, .12) 0 240px, transparent 241px),
+		var(--creme);
+	color: var(--text);
+	font-family: "Lexend Deca", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+.w-karte {
+	width: min(640px, calc(100% - 32px));
+	margin: auto;
+	padding: 48px 40px 40px;
+	border: 1px solid var(--rand);
+	border-top: 4px solid var(--kupfer-hell);
+	border-radius: 20px;
+	background: #FFFFFF;
+	box-shadow: 0 2px 4px rgba(59, 35, 20, .06), 0 24px 48px rgba(59, 35, 20, .10);
+	text-align: center;
+	animation: w-auf .6s ease both;
+}
+
+@keyframes w-auf {
+	from { opacity: 0; transform: translateY(12px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.w-karte { animation: none; }
+}
+
+.w-logo {
+	display: block;
+	width: min(320px, 80%);
+	height: auto;
+	margin: 0 auto 24px;
+}
+
+.w-wortmarke {
+	margin: 0 0 24px;
+	font-size: 30px;
+	font-weight: 700;
+	color: var(--braun);
+}
+
+.w-wortmarke span { color: var(--kupfer); }
+
+.w-eyebrow {
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--kupfer);
+}
+
+h1 {
+	margin: 0 0 16px;
+	font-size: clamp(28px, 6vw, 40px);
+	line-height: 1.15;
+	color: var(--braun);
+}
+
+.w-text {
+	max-width: 46ch;
+	margin: 0 auto 24px;
+	font-size: 17px;
+}
+
+.w-chips {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 0 0 28px;
+	padding: 0;
+	list-style: none;
+}
+
+.w-chips li {
+	padding: 6px 14px;
+	border: 1px solid var(--rand);
+	border-radius: 999px;
+	background: var(--tint);
+	font-size: 14px;
+	color: var(--braun);
+}
+
+.w-kontakt {
+	margin: 0;
+	font-size: 15px;
+	color: var(--grau);
+}
+
+.w-knopf {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	margin-top: 12px;
+	padding: 10px 24px;
+	border-radius: 999px;
+	background: var(--kupfer);
+	color: #FFFFFF;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color .2s ease;
+}
+
+.w-knopf:hover,
+.w-knopf:focus-visible { background: var(--kupfer-dunkel); }
+
+.w-knopf:focus-visible,
+.w-impressum a:focus-visible {
+	outline: 2px solid var(--braun);
+	outline-offset: 3px;
+}
+
+.w-impressum {
+	padding: 20px 16px 24px;
+	background: var(--footer);
+	color: #E9DED3;
+	font-size: 13px;
+	text-align: center;
+}
+
+.w-impressum p { margin: 4px auto; max-width: 900px; }
+.w-impressum a { color: #F6EEE6; }
+
+@media (max-width: 480px) {
+	.w-karte { margin: 20px auto; padding: 32px 20px 28px; border-radius: 16px; }
+	.w-text { font-size: 16px; }
+}

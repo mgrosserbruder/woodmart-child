@@ -1,0 +1,83 @@
+<?php
+/**
+ * kreativrohlinge.de – eigene Wartungsseite statt der schlichten WordPress-Fehlerseite von
+ * „Slim Maintenance Mode“. Greift nur, solange Slim aktiv ist; An/Aus weiterhin über das Plugin.
+ *
+ * Wer sie sieht: alle ohne Bearbeitungsrechte (edit_posts). Admins sehen den Shop wie bisher.
+ * Ausgenommen: Backend, Anmeldung, REST-API, wc-ajax/wc-api (z. B. Zahlungs-Rückmeldungen, n8n).
+ * Antwort mit HTTP 503 + Retry-After, damit Suchmaschinen nichts aufnehmen.
+ * Die Seite lädt keine fremden Dateien und setzt keine Cookies (Datenschutz).
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+function kr_wartung_aktiv() {
+	if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || current_user_can( 'edit_posts' ) ) {
+		return false;
+	}
+	if ( isset( $_GET['wc-ajax'] ) || isset( $_GET['wc-api'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return false;
+	}
+	return in_array( 'slim-maintenance-mode/slim-maintenance-mode.php', (array) get_option( 'active_plugins', array() ), true );
+}
+
+function kr_wartungsseite() {
+	if ( ! kr_wartung_aktiv() ) {
+		return;
+	}
+	$logo = wp_get_attachment_image_url( 108469, 'full' );
+	$css  = get_stylesheet_directory() . '/assets/css/wartung.css';
+
+	status_header( 503 );
+	nocache_headers();
+	header( 'Retry-After: 3600' );
+	header( 'X-Robots-Tag: noindex, nofollow' );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	?>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title>kreativrohlinge.de – wir eröffnen in Kürze</title>
+	<style><?php echo file_exists( $css ) ? file_get_contents( $css ) : ''; // phpcs:ignore ?></style>
+</head>
+<body>
+	<main class="w-karte">
+		<?php if ( $logo ) : ?>
+			<img class="w-logo" src="<?php echo esc_url( $logo ); ?>" alt="kreativrohlinge.de – kreative Rohlinge für deine Ideen" width="360" height="180">
+		<?php else : ?>
+			<p class="w-wortmarke">kreativ<span>rohlinge</span>.de</p>
+		<?php endif; ?>
+
+		<p class="w-eyebrow">Rohlinge für Sublimation, Plotten &amp; DIY</p>
+		<h1>Wir eröffnen in Kürze</h1>
+		<p class="w-text">Gerade richten wir unseren Shop für dich ein: über 1.700 Rohlinge, Textilien und Zubehör zum Veredeln, Bedrucken und Gestalten – für Hobby und Gewerbe.</p>
+
+		<ul class="w-chips" aria-label="Sortiment">
+			<li>Tassen &amp; Gläser</li>
+			<li>Bekleidung</li>
+			<li>Caps &amp; Mützen</li>
+			<li>Taschen</li>
+			<li>Flaschen &amp; Thermo</li>
+			<li>Wohnen &amp; Geschenke</li>
+		</ul>
+
+		<p class="w-kontakt">Fragen oder eine Anfrage für dein Gewerbe?<br>
+			<a class="w-knopf" href="mailto:info@wortmelodie-moments.de">info@wortmelodie-moments.de</a>
+		</p>
+	</main>
+
+	<footer class="w-impressum">
+		<p><strong>Impressum</strong> · Mike Schubert · kreativrohlinge.de · Schopenhauerstr. 32 · 63150 Heusenstamm · Deutschland ·
+			<a href="mailto:info@wortmelodie-moments.de">info@wortmelodie-moments.de</a></p>
+		<p>Diese Seite setzt keine Cookies und lädt keine Inhalte von Drittanbietern.</p>
+	</footer>
+</body>
+</html>
+	<?php
+	exit;
+}
+// Vor Slim (das auf späteren Hooks greift) und vor dem Theme-Template
+add_action( 'template_redirect', 'kr_wartungsseite', 1 );
