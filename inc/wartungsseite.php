@@ -79,5 +79,6 @@ function kr_wartungsseite() {
 	<?php
 	exit;
 }
-// Vor Slim (das auf späteren Hooks greift) und vor dem Theme-Template
-add_action( 'template_redirect', 'kr_wartungsseite', 1 );
+// „wp“ läuft nach der Auswertung der Anfrage (REST-Anfragen sind dann bereits beantwortet) und vor
+// template_redirect – dort bzw. früher greift Slim mit seiner Standardseite.
+add_action( 'wp', 'kr_wartungsseite', -1000 );
