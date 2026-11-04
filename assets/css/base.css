@@ -390,3 +390,9 @@ html body .wc-gzd-legal-guarantee-footer .wc-gzd-legal-guarantee-label-image {
 	/* Platz für die feste Mobil-Leiste (Menü, Warenkorb, Wunschliste) */
 	html body .wc-gzd-legal-guarantee-footer { padding-bottom: 80px; }
 }
+
+/* Kasse („Deine Bestellung“): WoodMart zeigt das Produktbild selbst (.wd-checkout-prod-img), Germanized setzt
+   zusätzlich eines in den Produktnamen – doppeltes Bild ausblenden. */
+html body .wd-checkout-prod .wc-gzd-cart-item-thumbnail {
+	display: none;
+}
