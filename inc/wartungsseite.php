@@ -21,6 +21,15 @@ function kr_wartung_aktiv() {
 	if ( isset( $_GET['wc-ajax'] ) || isset( $_GET['wc-api'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		return false;
 	}
+	// Privater WooCommerce-Vorschau-Link (Einstellungen → Sichtbarkeit der Website): nur wenn eingeschaltet
+	// und der Schlüssel stimmt (Parameter woo-share oder das von WooCommerce gesetzte Cookie)
+	if ( 'yes' === get_option( 'woocommerce_private_link', 'no' ) ) {
+		$schluessel = (string) get_option( 'woocommerce_share_key', '' );
+		$gegeben    = isset( $_GET['woo-share'] ) ? (string) wp_unslash( $_GET['woo-share'] ) : (string) ( $_COOKIE['woo-share'] ?? '' ); // phpcs:ignore WordPress.Security
+		if ( '' !== $schluessel && hash_equals( $schluessel, $gegeben ) ) {
+			return false;
+		}
+	}
 	// Eigener Schalter (Option kr_wartungsmodus, Standard „an“) – oder Slim aktiv
 	return 'aus' !== get_option( 'kr_wartungsmodus', 'an' )
 		|| in_array( 'slim-maintenance-mode/slim-maintenance-mode.php', (array) get_option( 'active_plugins', array() ), true );
