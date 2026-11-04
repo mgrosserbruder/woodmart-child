@@ -128,7 +128,7 @@ function kr_mr_tabelle() {
 			}
 		}
 		if ( $saetze ) {
-			$zeilen[] = array( (int) $stufe['ab'], floor( min( $saetze ) ), floor( max( $saetze ) ), min( $preise ), max( $preise ), count( $saetze ) === count( $ids ) );
+			$zeilen[] = array( (int) $stufe['ab'], (int) round( min( $saetze ) ), (int) round( max( $saetze ) ), min( $preise ), max( $preise ), count( $saetze ) === count( $ids ) );
 		}
 	}
 	if ( ! $zeilen ) {
