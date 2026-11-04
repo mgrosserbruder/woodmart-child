@@ -19,11 +19,15 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<string,string>|null z. B. array( 'Hersteller' => 'Tee Jays', 'Material' => '100 % Polyester', … )
  */
-function kr_reiter_angaben( $product ) {
+function kr_reiter_angaben( $product, $nur_aktuell = false ) {
 	if ( ! $product instanceof WC_Product ) {
 		return null;
 	}
 	$text = trim( html_entity_decode( wp_strip_all_tags( $product->get_short_description() ), ENT_QUOTES, 'UTF-8' ) );
+	if ( 0 !== strpos( $text, 'Hersteller:' ) && ! $nur_aktuell ) {
+		// Vom Workflow „Produkttexte & Rank Math“ neu geschrieben: Angaben aus dem gesicherten Original lesen
+		$text = trim( html_entity_decode( wp_strip_all_tags( (string) $product->get_meta( 'kr_opt_vorher_kurz' ) ), ENT_QUOTES, 'UTF-8' ) );
+	}
 	if ( 0 !== strpos( $text, 'Hersteller:' ) ) {
 		return null;
 	}
@@ -55,7 +59,8 @@ function kr_reiter_kurzbeschreibung( $kurz ) {
 		return $kurz;
 	}
 	global $product;
-	return kr_reiter_angaben( $product ) ? '' : $kurz;
+	// Nur ausblenden, wenn die aktuelle Kurzbeschreibung selbst das Import-Muster ist (KI-Texte bleiben sichtbar)
+	return kr_reiter_angaben( $product, true ) ? '' : $kurz;
 }
 add_filter( 'woocommerce_short_description', 'kr_reiter_kurzbeschreibung', 20 );
 
