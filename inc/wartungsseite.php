@@ -1,7 +1,8 @@
 <?php
 /**
- * kreativrohlinge.de – eigene Wartungsseite statt der schlichten WordPress-Fehlerseite von
- * „Slim Maintenance Mode“. Greift nur, solange Slim aktiv ist; An/Aus weiterhin über das Plugin.
+ * kreativrohlinge.de – eigener Wartungsmodus mit Wartungsseite im Markendesign (ersetzt „Slim Maintenance Mode“).
+ * Ein/Aus: Option kr_wartungsmodus ('an' Standard | 'aus'), per /wp/v2/settings. Slim selbst gibt seine Seite
+ * so früh aus, dass das Theme sie nicht ersetzen kann – Slim deshalb deaktivieren.
  * Slim hat keine Vorlagen-Option und gibt seine Meldung sehr früh per wp_die() (HTTP 503) aus – deshalb
  * übernimmt diese Datei genau diese wp_die()-Ausgabe (Filter wp_die_handler); andere Fehler bleiben unverändert.
  *
@@ -20,8 +21,24 @@ function kr_wartung_aktiv() {
 	if ( isset( $_GET['wc-ajax'] ) || isset( $_GET['wc-api'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		return false;
 	}
-	return in_array( 'slim-maintenance-mode/slim-maintenance-mode.php', (array) get_option( 'active_plugins', array() ), true );
+	// Eigener Schalter (Option kr_wartungsmodus, Standard „an“) – oder Slim aktiv
+	return 'aus' !== get_option( 'kr_wartungsmodus', 'an' )
+		|| in_array( 'slim-maintenance-mode/slim-maintenance-mode.php', (array) get_option( 'active_plugins', array() ), true );
 }
+
+/** Schalter per REST setzbar (/wp/v2/settings, nur Administratoren): 'an' | 'aus'. */
+add_action( 'init', function () {
+	register_setting(
+		'kr_wartung',
+		'kr_wartungsmodus',
+		array(
+			'type'         => 'string',
+			'default'      => 'an',
+			'description'  => 'Eigener Wartungsmodus (Wartungsseite für Besucher): an oder aus.',
+			'show_in_rest' => array( 'schema' => array( 'type' => 'string', 'enum' => array( 'an', 'aus' ) ) ),
+		)
+	);
+} );
 
 function kr_wartungsseite() {
 	if ( ! kr_wartung_aktiv() ) {
@@ -93,3 +110,6 @@ function kr_wartung_die_handler( $message, $title = '', $args = array() ) {
 add_filter( 'wp_die_handler', function ( $handler ) {
 	return '_default_wp_die_handler' === $handler ? 'kr_wartung_die_handler' : $handler;
 } );
+
+// Eigener Modus: nach der Auswertung der Anfrage (REST bereits beantwortet), vor template_redirect
+add_action( 'wp', 'kr_wartungsseite', -1000 );
