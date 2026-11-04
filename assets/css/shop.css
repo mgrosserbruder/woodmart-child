@@ -904,6 +904,37 @@ p.woocommerce-info.woocommerce-no-products-found::before {
 	}
 }
 
+/* Produkttitel in Kacheln: WoodMart-Einstellung „eine Zeile“ (title-line-one) schnitt Namen ab
+   („Deckel für …“) – zwei Zeilen erlauben, danach mit … kürzen */
+html body .wd-products.title-line-one .wd-product .wd-entities-title,
+html body .wd-product .wd-entities-title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	text-overflow: ellipsis;
+	min-height: calc(2 * 1.35em);
+}
+
+html body .wd-products.title-line-one .wd-product .wd-entities-title a {
+	white-space: normal;
+}
+
+/* Pflichtangaben in Kacheln kompakt: WoodMart vergrößert sie sonst (Kleinunternehmer-Hinweis über 4 Zeilen) */
+html body .wd-product .wc-gzd-additional-info,
+html body .wd-product .wc-gzd-additional-info-loop {
+	font-size: 12px;
+	line-height: 1.4;
+	font-weight: 400;
+	color: var(--kr-color-muted);
+}
+
+html body .wd-product .wc-gzd-additional-info.shipping-costs-info a {
+	font-weight: 500;
+}
+
 /* Vorschau für Admins (functions.php: kr_entwuerfe_vorschau): Entwürfe in Produktlisten kennzeichnen */
 .wd-product.status-draft .product-element-top::before,
 .wd-product.status-pending .product-element-top::before,

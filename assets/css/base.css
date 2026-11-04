@@ -363,3 +363,30 @@ html body p.eu-owb-order-withdraw-from-contract-button .button:focus-visible {
 	background-color: #C98B63;
 	color: #2E1B11;
 }
+
+/* EU-Hinweis zur gesetzlichen Gewährleistung (Germanized, „Globale Anzeige: Footer“): wird nach dem Footer
+   ausgegeben – als Abschluss-Leiste im Footer-Braun statt als Bild auf weißem Rand unter der Seite. */
+html body .wc-gzd-legal-guarantee-footer {
+	margin: 0;
+	padding: 0 16px 28px;
+	background-color: #2E1B11;
+	text-align: center;
+}
+
+html body .wc-gzd-legal-guarantee-footer .wc-gzd-legal-guarantee-label {
+	display: inline-block;
+	max-width: 460px;
+	width: 100%;
+}
+
+html body .wc-gzd-legal-guarantee-footer .wc-gzd-legal-guarantee-label-image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+@media (max-width: 1024px) {
+	/* Platz für die feste Mobil-Leiste (Menü, Warenkorb, Wunschliste) */
+	html body .wc-gzd-legal-guarantee-footer { padding-bottom: 80px; }
+}
