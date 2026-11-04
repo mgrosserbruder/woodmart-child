@@ -830,3 +830,14 @@ html body .woocommerce-tabs .wd-nav-tabs {
 .variations tr.kr-merkmal-fest {
 	display: none !important;
 }
+
+/* Pflichtangaben unter dem Preis (inc/produkt-reiter.php: kr_preis_pflichtangaben) */
+.kr-preis-hinweise {
+	margin: 4px 0 16px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--kr-color-muted);
+}
+
+.kr-preis-hinweise p { margin: 0 0 2px; }
+.kr-preis-hinweise a { color: var(--kr-color-primary); text-decoration: underline; }

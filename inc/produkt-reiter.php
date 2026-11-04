@@ -396,3 +396,39 @@ function kr_leere_merkmale_ausblenden( $attribute, $product ) {
 	return $attribute;
 }
 add_filter( 'woocommerce_product_get_attributes', 'kr_leere_merkmale_ausblenden', 20, 2 );
+
+/**
+ * Preisangaben auf der Produktseite: Das WoodMart-Layout (Element „wd_single_product_price“) gibt die
+ * Germanized-Hinweise nicht aus. Hier werden Kleinunternehmer-Hinweis und Versandkosten-Hinweis (inkl.
+ * Mindermengenzuschlag, Text aus Germanized → woocommerce_gzd_shipping_costs_text) direkt unter dem Preis
+ * ergänzt – Pflichtangaben nach PAngV, Mindermengenzuschlag laut IT-Recht Kanzlei bei jeder Preisangabe.
+ */
+function kr_preis_pflichtangaben( $inhalt, $widget ) {
+	if ( ! is_object( $widget ) || 'wd_single_product_price' !== $widget->get_name() || false !== strpos( $inhalt, 'shipping-costs-info' ) ) {
+		return $inhalt;
+	}
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return $inhalt;
+	}
+	$hinweise = '';
+	$klein    = get_option( 'woocommerce_gzd_small_enterprise_text', '' );
+	if ( $klein && 'yes' === get_option( 'woocommerce_gzd_small_enterprise', 'yes' ) ) {
+		$hinweise .= '<p class="wc-gzd-additional-info small-business-info">' . esc_html( $klein ) . '</p>';
+	}
+	$versand = '';
+	if ( function_exists( 'wc_gzd_get_product' ) ) {
+		$gzd = wc_gzd_get_product( $product );
+		if ( $gzd && method_exists( $gzd, 'get_shipping_costs_html' ) ) {
+			$versand = $gzd->get_shipping_costs_html();
+		}
+	}
+	if ( ! $versand ) {
+		$seite   = (int) get_option( 'woocommerce_shipping_costs_page_id' );
+		$text    = get_option( 'woocommerce_gzd_shipping_costs_text', 'zzgl. {link}Versandkosten{/link}' );
+		$versand = str_replace( array( '{link}', '{/link}' ), array( '<a href="' . esc_url( $seite ? get_permalink( $seite ) : '' ) . '" target="_blank">', '</a>' ), esc_html( $text ) );
+	}
+	$hinweise .= '<p class="wc-gzd-additional-info shipping-costs-info">' . wp_kses_post( $versand ) . '</p>';
+	return $inhalt . '<div class="kr-preis-hinweise">' . $hinweise . '</div>';
+}
+add_filter( 'elementor/widget/render_content', 'kr_preis_pflichtangaben', 10, 2 );
