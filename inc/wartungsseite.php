@@ -2,6 +2,8 @@
 /**
  * kreativrohlinge.de – eigene Wartungsseite statt der schlichten WordPress-Fehlerseite von
  * „Slim Maintenance Mode“. Greift nur, solange Slim aktiv ist; An/Aus weiterhin über das Plugin.
+ * Slim hat keine Vorlagen-Option und gibt seine Meldung sehr früh per wp_die() (HTTP 503) aus – deshalb
+ * übernimmt diese Datei genau diese wp_die()-Ausgabe (Filter wp_die_handler); andere Fehler bleiben unverändert.
  *
  * Wer sie sieht: alle ohne Bearbeitungsrechte (edit_posts). Admins sehen den Shop wie bisher.
  * Ausgenommen: Backend, Anmeldung, REST-API, wc-ajax/wc-api (z. B. Zahlungs-Rückmeldungen, n8n).
@@ -79,6 +81,15 @@ function kr_wartungsseite() {
 	<?php
 	exit;
 }
-// „wp“ läuft nach der Auswertung der Anfrage (REST-Anfragen sind dann bereits beantwortet) und vor
-// template_redirect – dort bzw. früher greift Slim mit seiner Standardseite.
-add_action( 'wp', 'kr_wartungsseite', -1000 );
+/** Übernimmt nur Slims Wartungs-wp_die() (HTTP 503), alles andere geht an den Standard-Handler. */
+function kr_wartung_die_handler( $message, $title = '', $args = array() ) {
+	$code = is_array( $args ) && isset( $args['response'] ) ? (int) $args['response'] : 0;
+	if ( 503 === $code && kr_wartung_aktiv() ) {
+		kr_wartungsseite();
+	}
+	_default_wp_die_handler( $message, $title, $args );
+}
+
+add_filter( 'wp_die_handler', function ( $handler ) {
+	return '_default_wp_die_handler' === $handler ? 'kr_wartung_die_handler' : $handler;
+} );
