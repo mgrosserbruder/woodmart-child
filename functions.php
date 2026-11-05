@@ -229,6 +229,7 @@ require_once get_stylesheet_directory() . '/inc/mengenrabatt.php';
 require_once get_stylesheet_directory() . '/inc/wartungsseite.php';
 require_once get_stylesheet_directory() . '/inc/woodmart-optionen.php';
 require_once get_stylesheet_directory() . '/inc/kr-produkttexte-admin.php';
+require_once get_stylesheet_directory() . '/inc/cookie-consent.php';
 
 /**
  * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.
