@@ -375,6 +375,10 @@ function kr_reiter_beschreibung_zerlegen( $product ) {
 				continue;
 			}
 			$bezeichnung = rtrim( $text( $zellen->item( 0 ) ), ': ' );
+			// Variante „Hersteller (Herstellerangaben)“ → Bezeichnung in der Klammer, sonst „Herstellerangaben“
+			if ( preg_match( '/^Hersteller\s*\((.*)\)$/u', $bezeichnung, $klammer ) ) {
+				$bezeichnung = in_array( trim( $klammer[1] ), KR_HERSTELLER_ZEILEN, true ) ? trim( $klammer[1] ) : 'Herstellerangaben';
+			}
 			if ( ! in_array( $bezeichnung, KR_HERSTELLER_ZEILEN, true ) ) {
 				continue;
 			}
@@ -388,8 +392,17 @@ function kr_reiter_beschreibung_zerlegen( $product ) {
 			$tr->parentNode->removeChild( $tr );
 			$weg++;
 		}
-		if ( $weg && ! $xp->query( './/tr', $t )->length ) {
-			$entfernen[] = $huelle( $t );
+		// Nur noch Kopfzeile („Merkmal | Wert“) übrig → Tabelle samt direkt davorstehender Überschrift entfernen
+		if ( $weg && ! $xp->query( './/tr[not(ancestor::thead)][td]', $t )->length ) {
+			$huelle_t = $huelle( $t );
+			$davor    = $huelle_t->previousSibling;
+			while ( $davor && XML_TEXT_NODE === $davor->nodeType && '' === trim( $davor->nodeValue ) ) {
+				$davor = $davor->previousSibling;
+			}
+			if ( $davor && XML_ELEMENT_NODE === $davor->nodeType && preg_match( '/^h[2-6]$/i', $davor->nodeName ) ) {
+				$entfernen[] = $davor;
+			}
+			$entfernen[] = $huelle_t;
 		}
 	}
 
