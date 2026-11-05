@@ -79,30 +79,53 @@ function kr_reiter_eigenschaften( $zeilen, $product ) {
 }
 add_filter( 'woocommerce_display_product_attributes', 'kr_reiter_eigenschaften', 20, 2 );
 
-/** Inhalt des Reiters „Herstellerangaben“. */
-function kr_reiter_hersteller_inhalt() {
+/** Reihenfolge der Herstellerzeilen im Reiter „Herstellerangaben“. */
+const KR_HERSTELLER_ZEILEN = array( 'Hersteller', 'Herstellerangaben', 'Herstelleranschrift', 'Verantwortliche Person (EU)' );
+
+/**
+ * Inhalt des Reiters „Herstellerangaben“: zuerst die Herstellerzeilen (aus der Beschreibung bzw. der alten
+ * Kurzbeschreibung), danach der Germanized-Reiter zur Produktsicherheit (GPSR) vollständig, sonst die
+ * Germanized-Herstelleranschrift und Sicherheitshinweise.
+ */
+function kr_reiter_hersteller_inhalt( $key = '', $tab = array() ) {
 	global $product;
+	$teile   = kr_reiter_beschreibung_zerlegen( $product );
+	$zeilen  = $teile ? $teile['hersteller'] : array();
 	$angaben = kr_reiter_angaben( $product );
-	echo '<div class="kr-hersteller">';
-	if ( ! empty( $angaben['Hersteller'] ) ) {
-		echo '<p><strong>Hersteller:</strong> ' . esc_html( $angaben['Hersteller'] ) . '</p>';
+	if ( empty( $zeilen['Hersteller'] ) && ! empty( $angaben['Hersteller'] ) ) {
+		$zeilen['Hersteller'] = esc_html( $angaben['Hersteller'] );
 	}
-	// Germanized (Produktsicherheit/GPSR): Herstellerdaten und Sicherheitshinweise, falls gepflegt
-	if ( function_exists( 'wc_gzd_get_product' ) ) {
-		$gzd = wc_gzd_get_product( $product );
-		if ( $gzd && method_exists( $gzd, 'get_manufacturer' ) ) {
-			$hersteller = $gzd->get_manufacturer();
-			if ( $hersteller && method_exists( $hersteller, 'get_formatted_address' ) ) {
-				$adresse = $hersteller->get_formatted_address();
-				if ( $adresse ) {
-					echo '<p><strong>Herstelleranschrift:</strong><br>' . wp_kses_post( $adresse ) . '</p>';
+	$sortiert = array();
+	foreach ( KR_HERSTELLER_ZEILEN as $bezeichnung ) {
+		if ( ! empty( $zeilen[ $bezeichnung ] ) ) {
+			$sortiert[ $bezeichnung ] = $zeilen[ $bezeichnung ];
+		}
+	}
+	echo '<div class="kr-hersteller">';
+	if ( $sortiert ) {
+		echo '<table class="woocommerce-product-attributes shop_attributes"><tbody>';
+		foreach ( $sortiert as $bezeichnung => $wert ) {
+			echo '<tr><th>' . esc_html( $bezeichnung ) . '</th><td>' . wp_kses_post( $wert ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	if ( ! empty( $tab['kr_gzd'] ) && is_callable( $tab['kr_gzd'] ) ) {
+		call_user_func( $tab['kr_gzd'], $key, $tab );
+	} else {
+		// Germanized (Produktsicherheit/GPSR): Herstellerdaten, falls dort gepflegt und nicht schon oben
+		if ( empty( $sortiert['Herstellerangaben'] ) && empty( $sortiert['Herstelleranschrift'] ) && function_exists( 'wc_gzd_get_product' ) ) {
+			$gzd = wc_gzd_get_product( $product );
+			if ( $gzd && method_exists( $gzd, 'get_manufacturer' ) ) {
+				$hersteller = $gzd->get_manufacturer();
+				if ( $hersteller && method_exists( $hersteller, 'get_formatted_address' ) && $hersteller->get_formatted_address() ) {
+					echo '<p><strong>Herstelleranschrift:</strong><br>' . wp_kses_post( $hersteller->get_formatted_address() ) . '</p>';
 				}
 			}
 		}
-	}
-	$sicherheit = $product ? $product->get_meta( '_safety_instructions' ) : '';
-	if ( $sicherheit ) {
-		echo '<h3>Sicherheitshinweise</h3>' . wp_kses_post( wpautop( $sicherheit ) );
+		$sicherheit = $product ? $product->get_meta( '_safety_instructions' ) : '';
+		if ( $sicherheit ) {
+			echo '<h3>Sicherheitshinweise</h3>' . wp_kses_post( wpautop( $sicherheit ) );
+		}
 	}
 	echo '</div>';
 }
@@ -145,23 +168,13 @@ function kr_reiter_ordnen( $tabs ) {
 		}
 	}
 	$angaben = kr_reiter_angaben( $product );
-	if ( $gzd_reiter && ! empty( $gzd_reiter['callback'] ) ) {
-		$original                = $gzd_reiter['callback'];
-		$tabs['kr_hersteller'] = array(
-			'title'    => 'Herstellerangaben',
-			'priority' => 30,
-			'callback' => function ( $key, $tab ) use ( $original, $angaben ) {
-				if ( ! empty( $angaben['Hersteller'] ) ) {
-					echo '<p><strong>Hersteller:</strong> ' . esc_html( $angaben['Hersteller'] ) . '</p>';
-				}
-				call_user_func( $original, $key, $tab );
-			},
-		);
-	} elseif ( ! empty( $angaben['Hersteller'] ) || $product->get_meta( '_safety_instructions' ) ) {
+	$teile   = kr_reiter_beschreibung_zerlegen( $product );
+	if ( $gzd_reiter || ! empty( $angaben['Hersteller'] ) || ! empty( $teile['hersteller'] ) || $product->get_meta( '_safety_instructions' ) ) {
 		$tabs['kr_hersteller'] = array(
 			'title'    => 'Herstellerangaben',
 			'priority' => 30,
 			'callback' => 'kr_reiter_hersteller_inhalt',
+			'kr_gzd'   => ( $gzd_reiter && ! empty( $gzd_reiter['callback'] ) ) ? $gzd_reiter['callback'] : null,
 		);
 	}
 	return $tabs;
@@ -173,6 +186,8 @@ add_filter( 'woocommerce_product_tabs', 'kr_reiter_ordnen', 98 );
  *   beschreibung  – ohne Hersteller-Tabelle, „Herstellerangaben“-Absatz, Druckdaten- und Eigenschaften-Block
  *   verarbeitung  – Druckdaten (Temperatur, Druck, Zeit, Manschette) samt Hinweis, als HTML
  *   eigenschaften – Zeilen aus dem Block „Eigenschaften“ (z. B. Transfertechnik), Bezeichnung => Wert
+ *   hersteller    – Hersteller, Herstellerangaben/-anschrift, Verantwortliche Person (EU) aus allen Tabellen und
+ *                   Absätzen der Beschreibung (Wert als HTML) – erscheinen nur im Reiter „Herstellerangaben“
  */
 function kr_reiter_beschreibung_zerlegen( $product ) {
 	static $cache = array();
@@ -184,7 +199,7 @@ function kr_reiter_beschreibung_zerlegen( $product ) {
 		return $cache[ $id ];
 	}
 	$html     = (string) $product->get_description();
-	$ergebnis = array( 'beschreibung' => $html, 'verarbeitung' => '', 'eigenschaften' => array() );
+	$ergebnis = array( 'beschreibung' => $html, 'verarbeitung' => '', 'eigenschaften' => array(), 'hersteller' => array() );
 	if ( '' === trim( $html ) || ! class_exists( 'DOMDocument' ) ) {
 		return $cache[ $id ] = $ergebnis;
 	}
@@ -259,16 +274,58 @@ function kr_reiter_beschreibung_zerlegen( $product ) {
 		$entfernen[] = $huelle( $eig );
 	}
 
-	// Kleine Tabelle nur mit Hersteller/Material/Grammatur
+	// Herstellerzeilen aus ALLEN Tabellen (auch „Technische Produktinformationen“) herauslösen
+	foreach ( iterator_to_array( $xp->query( '//table' ) ) as $t ) {
+		$weg = 0;
+		foreach ( iterator_to_array( $xp->query( './/tr', $t ) ) as $tr ) {
+			$zellen = $xp->query( './th|./td', $tr );
+			if ( $zellen->length < 2 ) {
+				continue;
+			}
+			$bezeichnung = rtrim( $text( $zellen->item( 0 ) ), ': ' );
+			if ( ! in_array( $bezeichnung, KR_HERSTELLER_ZEILEN, true ) ) {
+				continue;
+			}
+			$wert = '';
+			foreach ( $zellen->item( 1 )->childNodes as $kind ) {
+				$wert .= $dom->saveHTML( $kind );
+			}
+			if ( empty( $ergebnis['hersteller'][ $bezeichnung ] ) && '' !== trim( $wert ) ) {
+				$ergebnis['hersteller'][ $bezeichnung ] = trim( $wert );
+			}
+			$tr->parentNode->removeChild( $tr );
+			$weg++;
+		}
+		if ( $weg && ! $xp->query( './/tr', $t )->length ) {
+			$entfernen[] = $huelle( $t );
+		}
+	}
+
+	// Kleine Tabelle nur mit Material/Grammatur (Rest der alten Import-Tabelle)
 	foreach ( $xp->query( '//table' ) as $t ) {
 		$z = $zeilen( $t );
 		if ( $z && ! array_diff( array_keys( $z ), array( 'Hersteller', 'Material', 'Grammatur' ) ) ) {
 			$entfernen[] = $huelle( $t );
 		}
 	}
-	// Absatz „Herstellerangaben …“
-	foreach ( $xp->query( '//p[strong or b]' ) as $p ) {
-		if ( 0 === strpos( $text( $p ), 'Herstellerangaben' ) ) {
+
+	// Absätze „Herstellerangaben …“, „Hersteller: …“ (übernehmen, falls keine Tabellenzeile) und
+	// „Frühere Herstellerangabe …“ (verwerfen) aus der Beschreibung entfernen
+	foreach ( $xp->query( '//p' ) as $p ) {
+		$t = $text( $p );
+		if ( 0 === strpos( $t, 'Frühere Herstellerangabe' ) ) {
+			$entfernen[] = $p;
+		} elseif ( 0 === strpos( $t, 'Herstellerangaben' ) ) {
+			$wert = trim( preg_replace( '/^Herstellerangaben\s*:?\s*/u', '', $t ) );
+			if ( empty( $ergebnis['hersteller']['Herstellerangaben'] ) && '' !== $wert ) {
+				$ergebnis['hersteller']['Herstellerangaben'] = esc_html( $wert );
+			}
+			$entfernen[] = $p;
+		} elseif ( 0 === strpos( $t, 'Hersteller:' ) ) {
+			$wert = trim( substr( $t, strlen( 'Hersteller:' ) ) );
+			if ( empty( $ergebnis['hersteller']['Hersteller'] ) && '' !== $wert ) {
+				$ergebnis['hersteller']['Hersteller'] = esc_html( $wert );
+			}
 			$entfernen[] = $p;
 		}
 	}
