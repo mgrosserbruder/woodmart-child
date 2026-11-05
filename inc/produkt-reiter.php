@@ -59,10 +59,95 @@ function kr_reiter_kurzbeschreibung( $kurz ) {
 		return $kurz;
 	}
 	global $product;
-	// Nur ausblenden, wenn die aktuelle Kurzbeschreibung selbst das Import-Muster ist (KI-Texte bleiben sichtbar)
-	return kr_reiter_angaben( $product, true ) ? '' : $kurz;
+	// Ganz ausblenden, wenn die aktuelle Kurzbeschreibung selbst das Import-Muster ist (KI-Texte bleiben sichtbar)
+	if ( kr_reiter_angaben( $product, true ) ) {
+		return '';
+	}
+	// Herstellerzeilen stehen nur im Reiter „Herstellerangaben“
+	$bereinigt = kr_reiter_kurz_bereinigen( $kurz );
+	return $bereinigt['html'];
 }
 add_filter( 'woocommerce_short_description', 'kr_reiter_kurzbeschreibung', 20 );
+
+/**
+ * Hersteller-Angaben aus einer Kurzbeschreibung entfernen:
+ * - <li>, deren Text mit „Hersteller“ oder „Marke“ beginnt (ganz)
+ * - „…, Hersteller X“ / „…, Marke X“ am Ende eines <li> (nur dieser Teil)
+ * - Absätze „Hersteller: …“ / „Herstellerangaben …“
+ * - danach leere Listen
+ * Liefert array( 'html' => bereinigter Text, 'hersteller' => Name aus „Hersteller: X“ oder '' ).
+ */
+function kr_reiter_kurz_bereinigen( $html ) {
+	$html     = (string) $html;
+	$ergebnis = array( 'html' => $html, 'hersteller' => '' );
+	if ( '' === trim( $html ) || false === stripos( $html, 'Hersteller' ) && false === stripos( $html, 'Marke' ) || ! class_exists( 'DOMDocument' ) ) {
+		return $ergebnis;
+	}
+	$dom = new DOMDocument();
+	$alt = libxml_use_internal_errors( true );
+	$dom->loadHTML( '<?xml encoding="utf-8" ?><div id="kr-kurz">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $alt );
+	$wurzel = $dom->getElementById( 'kr-kurz' );
+	if ( ! $wurzel ) {
+		return $ergebnis;
+	}
+	$xp   = new DOMXPath( $dom );
+	$text = function ( $knoten ) {
+		return trim( preg_replace( '/\s+/u', ' ', str_replace( "\xc2\xa0", ' ', $knoten->textContent ) ) );
+	};
+	$name = function ( $t ) use ( &$ergebnis ) {
+		if ( '' === $ergebnis['hersteller'] && preg_match( '/^Hersteller\s*:?\s*(.+)$/u', $t, $m ) && 0 !== strpos( $t, 'Herstellerangabe' ) ) {
+			$ergebnis['hersteller'] = trim( $m[1], " .\t" );
+		}
+	};
+	$geaendert = false;
+	foreach ( iterator_to_array( $xp->query( './/li', $wurzel ) ) as $li ) {
+		$t = $text( $li );
+		if ( preg_match( '/^(Hersteller|Marke)\b/u', $t ) ) {
+			$name( $t );
+			$davor = $li->previousSibling;
+			if ( $davor && XML_TEXT_NODE === $davor->nodeType && '' === trim( $davor->nodeValue ) ) {
+				$davor->parentNode->removeChild( $davor );
+			}
+			$li->parentNode->removeChild( $li );
+			$geaendert = true;
+			continue;
+		}
+		// „…, Hersteller SOL’S“ am Ende: nur im letzten Textknoten kürzen
+		$letzter = $xp->query( './/text()[normalize-space()][last()]', $li );
+		$letzter = $letzter->length ? $letzter->item( $letzter->length - 1 ) : null;
+		if ( $letzter && preg_match( '/^(.*?)[,;]\s*(Hersteller|Marke)\b\s*:?\s*([^,;]*)$/us', $letzter->nodeValue, $m ) ) {
+			if ( 'Hersteller' === $m[2] && '' === $ergebnis['hersteller'] ) {
+				$ergebnis['hersteller'] = trim( $m[3], " .\t" );
+			}
+			$letzter->nodeValue = rtrim( $m[1] );
+			$geaendert          = true;
+		}
+	}
+	foreach ( iterator_to_array( $xp->query( './/p', $wurzel ) ) as $absatz ) {
+		$t = $text( $absatz );
+		if ( 0 === strpos( $t, 'Hersteller:' ) || 0 === strpos( $t, 'Herstellerangaben' ) ) {
+			$name( $t );
+			$absatz->parentNode->removeChild( $absatz );
+			$geaendert = true;
+		}
+	}
+	if ( ! $geaendert ) {
+		return $ergebnis;
+	}
+	foreach ( iterator_to_array( $xp->query( './/ul|.//ol', $wurzel ) ) as $liste ) {
+		if ( ! $xp->query( './/li', $liste )->length ) {
+			$liste->parentNode->removeChild( $liste );
+		}
+	}
+	$neu = '';
+	foreach ( $wurzel->childNodes as $kind ) {
+		$neu .= $dom->saveHTML( $kind );
+	}
+	$ergebnis['html'] = $neu;
+	return $ergebnis;
+}
 
 /** Material und Grammatur in die Eigenschaften-Tabelle aufnehmen. */
 function kr_reiter_eigenschaften( $zeilen, $product ) {
@@ -94,6 +179,12 @@ function kr_reiter_hersteller_inhalt( $key = '', $tab = array() ) {
 	$angaben = kr_reiter_angaben( $product );
 	if ( empty( $zeilen['Hersteller'] ) && ! empty( $angaben['Hersteller'] ) ) {
 		$zeilen['Hersteller'] = esc_html( $angaben['Hersteller'] );
+	}
+	if ( empty( $zeilen['Hersteller'] ) && $product ) {
+		$kurz = kr_reiter_kurz_bereinigen( $product->get_short_description() );
+		if ( '' !== $kurz['hersteller'] ) {
+			$zeilen['Hersteller'] = esc_html( wp_strip_all_tags( $kurz['hersteller'] ) );
+		}
 	}
 	$sortiert = array();
 	foreach ( KR_HERSTELLER_ZEILEN as $bezeichnung ) {
@@ -169,7 +260,8 @@ function kr_reiter_ordnen( $tabs ) {
 	}
 	$angaben = kr_reiter_angaben( $product );
 	$teile   = kr_reiter_beschreibung_zerlegen( $product );
-	if ( $gzd_reiter || ! empty( $angaben['Hersteller'] ) || ! empty( $teile['hersteller'] ) || $product->get_meta( '_safety_instructions' ) ) {
+	$kurz    = kr_reiter_kurz_bereinigen( $product->get_short_description() );
+	if ( $gzd_reiter || ! empty( $angaben['Hersteller'] ) || ! empty( $teile['hersteller'] ) || '' !== $kurz['hersteller'] || $product->get_meta( '_safety_instructions' ) ) {
 		$tabs['kr_hersteller'] = array(
 			'title'    => 'Herstellerangaben',
 			'priority' => 30,
