@@ -49,6 +49,23 @@ function kr_ek_marge( WC_Product $product, $ek ) {
 	return array( $euro, $euro / $vk_netto * 100 );
 }
 
+/**
+ * Marge direkt aus dem gespeicherten Preis (Meta _price) – für die Produktliste, ohne Produktobjekt.
+ * Kleinunternehmer ohne Steuerberechnung: Preis = Netto-VK. Ist die Steuerberechnung aktiv, wird nichts berechnet.
+ */
+function kr_ek_marge_aus_preis( $preis, $ek ) {
+	if ( null === $ek || '' === $preis || ! is_numeric( $preis ) || wc_tax_enabled() ) {
+		return null;
+	}
+	$vk_netto = (float) $preis;
+	if ( $vk_netto <= 0 ) {
+		return null;
+	}
+	$faktor = function_exists( 'kr_vk_regeln' ) && ! empty( kr_vk_regeln()['vorsteuer_faktor'] ) ? (float) kr_vk_regeln()['vorsteuer_faktor'] : 1.19;
+	$euro   = $vk_netto - $ek * $faktor;
+	return array( $euro, $euro / $vk_netto * 100 );
+}
+
 function kr_ek_marge_html( $marge ) {
 	if ( null === $marge ) {
 		return '';
@@ -253,8 +270,8 @@ add_action( 'manage_product_posts_custom_column', function ( $column, $post_id )
 				continue;
 			}
 			$eks[] = $ek;
-			$kind  = wc_get_product( $kind_id );
-			$marge = $kind ? kr_ek_marge( $kind, $ek ) : null;
+			// Marge ohne Produktobjekt je Variante (spart Speicher bei Produkten mit vielen Varianten)
+			$marge = kr_ek_marge_aus_preis( get_post_meta( $kind_id, '_price', true ), $ek );
 			if ( null !== $marge ) {
 				$margen[] = $marge[1];
 			}
