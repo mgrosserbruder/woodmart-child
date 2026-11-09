@@ -369,3 +369,31 @@ function kr_home_url_einstellung() {
 	);
 }
 add_action( 'rest_api_init', 'kr_home_url_einstellung' );
+
+/**
+ * kreativrohlinge.de – Shop-Öffnung: „Suchmaschinen davon abhalten“ (Option blog_public, 1 = sichtbar) und
+ * WooCommerce „Sichtbarkeit der Website“ (Option woocommerce_coming_soon, yes/no) über /wp/v2/settings
+ * lesbar/setzbar machen – nur mit manage_options, wie alle Einstellungen dort.
+ */
+function kr_sichtbarkeit_einstellungen() {
+	register_setting(
+		'reading',
+		'blog_public',
+		array(
+			'type'              => 'integer',
+			'description'       => 'Für Suchmaschinen sichtbar (1) oder „Suchmaschinen davon abhalten“ (0).',
+			'sanitize_callback' => 'absint',
+			'show_in_rest'      => array( 'name' => 'kr_blog_public', 'schema' => array( 'enum' => array( 0, 1 ) ) ),
+		)
+	);
+	register_setting(
+		'general',
+		'woocommerce_coming_soon',
+		array(
+			'type'         => 'string',
+			'description'  => 'WooCommerce „Demnächst verfügbar“ (yes) oder Live (no).',
+			'show_in_rest' => array( 'name' => 'kr_coming_soon', 'schema' => array( 'enum' => array( 'yes', 'no' ) ) ),
+		)
+	);
+}
+add_action( 'rest_api_init', 'kr_sichtbarkeit_einstellungen' );
