@@ -397,3 +397,17 @@ function kr_sichtbarkeit_einstellungen() {
 	);
 }
 add_action( 'rest_api_init', 'kr_sichtbarkeit_einstellungen' );
+
+/**
+ * kreativrohlinge.de – Der Automatisierungs-Host staging.kreativrohlinge.de zeigt auf dieselbe Installation wie
+ * kreativrohlinge.de. Damit Google dort keine doppelten Seiten indexiert, sendet er bei Frontend-Seiten
+ * „X-Robots-Tag: noindex, nofollow“. REST-API (/wp-json/), Admin, AJAX und Cron bleiben unverändert.
+ */
+function kr_staging_host_noindex() {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+	if ( 'staging.kreativrohlinge.de' !== $host || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	header( 'X-Robots-Tag: noindex, nofollow', true );
+}
+add_action( 'send_headers', 'kr_staging_host_noindex' );
