@@ -411,3 +411,12 @@ function kr_staging_host_noindex() {
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 }
 add_action( 'send_headers', 'kr_staging_host_noindex' );
+
+/**
+ * kreativrohlinge.de – Backend-Produktliste: höchstens 50 Produkte pro Seite. Bei sehr vielen Produkten je Seite
+ * rechnen alle Spalten (Preis, EK/Marge, Rank Math SEO) für jedes Produkt – das sprengt das Speicherlimit (384 MB).
+ */
+function kr_produktliste_pro_seite( $anzahl ) {
+	return min( (int) $anzahl, 50 );
+}
+add_filter( 'edit_product_per_page', 'kr_produktliste_pro_seite', 99 );
