@@ -1,0 +1,31 @@
+/* kreativrohlinge.de – Ratgeber-Artikel (Beiträge) */
+.single-post .entry-content,
+.single-post .wd-entry-content { font-size: 17px; line-height: 1.7; color: var(--kr-color-text); }
+.single-post .entry-content h2 { margin-top: 2em; color: var(--kr-color-heading); }
+.single-post .entry-content h3 { margin-top: 1.5em; color: var(--kr-color-heading); }
+.single-post .entry-content ol li,
+.single-post .entry-content ul li { margin-bottom: .4em; }
+
+/* Tabellen (Temperatur/Zeit je Material) */
+.single-post .entry-content table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 15px; }
+.single-post .entry-content th { background: var(--kr-color-bg-alt); color: var(--kr-color-heading); text-align: left; }
+.single-post .entry-content th,
+.single-post .entry-content td { border: 1px solid var(--kr-color-border); padding: 10px 12px; vertical-align: top; }
+@media (max-width: 600px) {
+	.single-post .entry-content table { display: block; overflow-x: auto; }
+}
+
+/* Inhaltsverzeichnis (Rank Math) */
+.single-post .wp-block-rank-math-toc-block { background: var(--kr-color-bg-alt); border-radius: var(--kr-radius-sm, 6px); padding: 16px 20px; margin: 1.5em 0; }
+.single-post .wp-block-rank-math-toc-block h2 { margin-top: 0; font-size: 18px; }
+
+/* Produktkästen im Artikel */
+.kr-produktbox { background: var(--kr-color-bg-alt); border: 1px solid var(--kr-color-border); border-radius: 10px; padding: 18px 20px 6px; margin: 2em 0; }
+.kr-produktbox__titel { font-weight: 700; color: var(--kr-color-heading); margin: 0 0 12px; font-size: 17px; }
+.kr-produktbox .products { margin-bottom: 0; }
+
+/* Hinweis-Kästen */
+.kr-kasten { border-left: 4px solid var(--kr-color-brand); background: var(--kr-color-brand-tint); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 1.5em 0; }
+.kr-kasten--achtung { border-left-color: var(--kr-color-sale); background: #FBEDEC; }
+.kr-kasten__titel { font-weight: 700; margin: 0 0 4px; color: var(--kr-color-heading); }
+.kr-kasten p:last-child { margin-bottom: 0; }

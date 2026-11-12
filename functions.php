@@ -19,7 +19,7 @@ function kr_enqueue_design_assets() {
 	$dir = get_stylesheet_directory();
 	$uri = get_stylesheet_directory_uri();
 
-	$modules = array( 'base', 'header', 'home', 'shop', 'product', 'footer' );
+	$modules = array( 'base', 'header', 'home', 'shop', 'product', 'footer', 'ratgeber' );
 	$deps    = array( 'child-style' );
 
 	foreach ( $modules as $module ) {
@@ -230,6 +230,7 @@ require_once get_stylesheet_directory() . '/inc/wartungsseite.php';
 require_once get_stylesheet_directory() . '/inc/woodmart-optionen.php';
 require_once get_stylesheet_directory() . '/inc/kr-produkttexte-admin.php';
 require_once get_stylesheet_directory() . '/inc/cookie-consent.php';
+require_once get_stylesheet_directory() . '/inc/ratgeber.php';
 
 /**
  * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.
