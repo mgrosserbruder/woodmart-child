@@ -6,7 +6,7 @@
  * - Nur lesend. Enthält ausschließlich veröffentlichte, lieferbare Produkte bzw. Varianten mit Bild und Preis.
  * - Varianten als eigene Einträge mit item_group_id (Elternprodukt), Farbe/Größe/Ausführung.
  * - Preise sind Endpreise (Kleinunternehmer § 19 UStG); Versand DE 9,90 €, ab 99 € Warenwert kostenlos.
- * - Wird höchstens stündlich neu erzeugt (Transient), damit der Server nicht bei jedem Abruf rechnet.
+ * - Wird stündlich per WP-Cron im Hintergrund neu erzeugt (Transient, 6 h gültig); Abrufe rechnen nur, wenn kein Cache da ist.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -36,7 +36,7 @@ add_action( 'template_redirect', function () {
 	$xml = get_transient( KR_FEED_CACHE );
 	if ( false === $xml ) {
 		$xml = kr_produktfeed_erzeugen();
-		set_transient( KR_FEED_CACHE, $xml, HOUR_IN_SECONDS );
+		set_transient( KR_FEED_CACHE, $xml, 6 * HOUR_IN_SECONDS );
 	}
 	status_header( 200 );
 	header( 'Content-Type: application/xml; charset=UTF-8' );
@@ -46,13 +46,9 @@ add_action( 'template_redirect', function () {
 	exit;
 }, -2000 );
 
-/** Cache leeren, wenn Produkte gespeichert werden. */
-add_action( 'woocommerce_update_product', function () {
-	delete_transient( KR_FEED_CACHE );
-} );
 
 function kr_feed_x( $text ) {
-	$text = wp_strip_all_tags( html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) );
+	$text = preg_replace( '/<[^>]+>/', ' ', html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) );
 	$text = trim( preg_replace( '/\s+/u', ' ', $text ) );
 	return htmlspecialchars( $text, ENT_XML1 | ENT_QUOTES, 'UTF-8' );
 }
@@ -69,6 +65,22 @@ function kr_feed_kategorie( $product ) {
 		$term = $term->parent ? get_term( $term->parent, 'product_cat' ) : null;
 	}
 	return implode( ' > ', $pfad );
+}
+
+/** Marke = Hersteller: altes Kurzbeschreibungs-Muster, Zeile „Hersteller“ der Beschreibungstabelle oder „Hersteller: X“. */
+function kr_feed_marke( $product ) {
+	$angaben = function_exists( 'kr_reiter_angaben' ) ? kr_reiter_angaben( $product ) : array();
+	if ( ! empty( $angaben['Hersteller'] ) ) {
+		return $angaben['Hersteller'];
+	}
+	$html = $product->get_description() . ' ' . $product->get_short_description();
+	if ( preg_match( '#<t[hd][^>]*>\s*Hersteller\s*:?\s*</t[hd]>\s*<td[^>]*>\s*([^<]{2,60})<#iu', $html, $m ) ) {
+		return trim( $m[1] );
+	}
+	if ( preg_match( '#Hersteller\s*:\s*([^<|\n]{2,60})#u', wp_strip_all_tags( str_replace( '<', "\n<", $html ) ), $m ) ) {
+		return trim( $m[1] );
+	}
+	return '';
 }
 
 function kr_feed_eintrag( $item, $parent ) {
@@ -94,7 +106,8 @@ function kr_feed_eintrag( $item, $parent ) {
 		}
 	}
 	$text = $basis->get_short_description() ? $basis->get_short_description() : $basis->get_description();
-	$text = function_exists( 'mb_substr' ) ? mb_substr( wp_strip_all_tags( $text ), 0, 4900 ) : substr( wp_strip_all_tags( $text ), 0, 4900 );
+	$text = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/<[^>]+>/', ' ', (string) $text ) ) );
+	$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 4900 ) : substr( $text, 0, 4900 );
 	$sku  = $item->get_sku();
 	$id   = $sku ? $sku : 'kr-' . $item->get_id();
 
@@ -113,9 +126,9 @@ function kr_feed_eintrag( $item, $parent ) {
 	$x .= "<g:availability>in_stock</g:availability>\n";
 	$x .= '<g:price>' . number_format( (float) wc_get_price_to_display( $item ), 2, '.', '' ) . " EUR</g:price>\n";
 	$x .= "<g:condition>new</g:condition>\n";
-	$angaben = function_exists( 'kr_reiter_angaben' ) ? kr_reiter_angaben( $basis ) : array();
-	if ( ! empty( $angaben['Hersteller'] ) ) {
-		$x .= '<g:brand>' . kr_feed_x( $angaben['Hersteller'] ) . "</g:brand>\n";
+	$marke = kr_feed_marke( $basis );
+	if ( '' !== $marke ) {
+		$x .= '<g:brand>' . kr_feed_x( $marke ) . "</g:brand>\n";
 	}
 	if ( $sku ) {
 		$x .= '<g:mpn>' . kr_feed_x( $sku ) . "</g:mpn>\n";
@@ -147,7 +160,7 @@ function kr_produktfeed_erzeugen() {
 	$out .= "<description>Rohlinge zum Selbstgestalten – Sublimation, Plotten, Textilveredelung. Preise ohne MwSt.-Ausweis (Kleinunternehmer § 19 UStG), Versand 9,90 €, ab 99 € kostenlos.</description>\n";
 	$seite = 1;
 	do {
-		$ids = wc_get_products( array( 'status' => 'publish', 'limit' => 50, 'page' => $seite, 'return' => 'ids', 'type' => array( 'simple', 'variable' ) ) );
+		$ids = wc_get_products( array( 'status' => 'publish', 'limit' => 25, 'page' => $seite, 'return' => 'ids', 'type' => array( 'simple', 'variable' ) ) );
 		foreach ( $ids as $pid ) {
 			$product = wc_get_product( $pid );
 			if ( ! $product || ! $product->is_visible() ) {
@@ -155,6 +168,7 @@ function kr_produktfeed_erzeugen() {
 			}
 			if ( $product->is_type( 'variable' ) ) {
 				foreach ( $product->get_children() as $vid ) {
+					// Varianten einzeln laden und gleich wieder freigeben
 					$v = wc_get_product( $vid );
 					if ( $v && 'publish' === $v->get_status() ) {
 						$out .= kr_feed_eintrag( $v, $product );
@@ -165,12 +179,15 @@ function kr_produktfeed_erzeugen() {
 				$out .= kr_feed_eintrag( $product, null );
 			}
 			unset( $product );
+			if ( function_exists( 'wp_cache_flush_runtime' ) ) {
+				wp_cache_flush_runtime();
+			}
 		}
 		$seite++;
 		if ( function_exists( 'wp_cache_flush_runtime' ) ) {
 			wp_cache_flush_runtime();
 		}
-	} while ( count( $ids ) === 50 );
+	} while ( count( $ids ) === 25 );
 	$out .= "</channel></rss>\n";
 	return $out;
 }
@@ -187,7 +204,7 @@ add_action( 'rest_api_init', function () {
 			},
 			'callback'            => function () {
 				$xml = kr_produktfeed_erzeugen();
-				set_transient( KR_FEED_CACHE, $xml, HOUR_IN_SECONDS );
+				set_transient( KR_FEED_CACHE, $xml, 6 * HOUR_IN_SECONDS );
 				$teile = explode( '<item>', $xml );
 				return array(
 					'url'      => home_url( '/' . KR_FEED_PFAD ),
@@ -201,3 +218,13 @@ add_action( 'rest_api_init', function () {
 		)
 	);
 } );
+
+/** Stündlich im Hintergrund neu erzeugen, damit Abrufe nie selbst rechnen müssen. */
+add_action( 'kr_produktfeed_cron', function () {
+	set_transient( KR_FEED_CACHE, kr_produktfeed_erzeugen(), 6 * HOUR_IN_SECONDS );
+} );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'kr_produktfeed_cron' ) ) {
+		wp_schedule_event( time() + 300, 'hourly', 'kr_produktfeed_cron' );
+	}
+}, 22 );
