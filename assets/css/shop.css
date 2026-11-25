@@ -554,8 +554,8 @@
 /* =========================================================================
    7. Kategorie-Kacheln im Shop und auf Kategorieseiten (WoodMart „cat-design-alt“)
    Gestaltung wie „Unser Sortiment“ auf der Startseite: weiße Karte, rundes Kupfer-Symbol,
-   Name in normaler Schreibweise. Kategorien haben keine Bilder – der WooCommerce-Platzhalter
-   wird ausgeblendet, das Symbol kommt per CSS-Maske (Farbe über background-color steuerbar).
+   Name in normaler Schreibweise. Hat eine Kategorie ein echtes Bild (Produktfoto), wird es gezeigt;
+   sonst Symbol per CSS-Maske statt WooCommerce-Platzhalter (Farbe über background-color steuerbar).
    Vorher: WoodMart --wd-cat-brd-radius 50 % machte aus jeder Karte ein Oval.
    ========================================================================= */
 .wd-cat.product-category {
@@ -672,10 +672,33 @@ html body .wd-cat.product-category .wd-entities-title {
 	font-size: 13px;
 }
 
+/* Echtes Kategoriebild (Produktfoto) statt Symbol, sobald eines hinterlegt ist – Symbol bleibt nur bei Platzhalter */
+html body .wd-cat.product-category .wd-cat-thumb:has(img:not([src*="placeholder"])) {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: var(--kr-radius-md, 10px);
+	background-color: var(--kr-color-bg-alt);
+}
+.wd-cat.product-category .wd-cat-thumb:has(img:not([src*="placeholder"]))::before { content: none; }
+.wd-cat.product-category .wd-cat-thumb:has(img:not([src*="placeholder"])) .wd-cat-image,
+.wd-cat.product-category .wd-cat-thumb img:not([src*="placeholder"]) {
+	opacity: 1;
+	object-fit: contain;
+	padding: 8%;
+	box-sizing: border-box;
+	mix-blend-mode: multiply;
+	transition: transform var(--kr-transition);
+}
+.wd-cat.product-category:hover .wd-cat-thumb:has(img:not([src*="placeholder"])) { background-color: var(--kr-color-bg-alt); }
+.wd-cat.product-category:hover .wd-cat-thumb img:not([src*="placeholder"]) { transform: scale(1.04); }
+.wd-cat.product-category:has(.wd-cat-thumb img:not([src*="placeholder"])) .wd-cat-inner { padding-top: 14px; }
+
 @media (max-width: 576px) {
 	.wd-cat.product-category .wd-cat-inner { min-height: 128px; padding: 16px 10px 14px; gap: 10px; }
 	html body .wd-cat.product-category .wd-cat-thumb { width: 52px; height: 52px; }
 	.wd-cat.product-category .wd-cat-thumb::before { inset: 13px; }
+	html body .wd-cat.product-category .wd-cat-thumb:has(img:not([src*="placeholder"])) { width: 100%; height: auto; }
 	html body .wd-cat.product-category .wd-entities-title { font-size: 14px; }
 }
 
