@@ -51,3 +51,41 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 	<?php
 }
 add_action( 'wp_footer', 'kr_cookie_consent_link', 99 );
+
+/** Diagnose für Administratoren: GET /wp-json/kr/v1/cookie-consent-status */
+add_action( 'rest_api_init', function () {
+	register_rest_route(
+		'kr/v1',
+		'/cookie-consent-status',
+		array(
+			'methods'             => 'GET',
+			'permission_callback' => function () {
+				return current_user_can( 'manage_options' );
+			},
+			'callback'            => function () {
+				global $wp_filter;
+				$kopf = array();
+				if ( isset( $wp_filter['wp_head'] ) ) {
+					foreach ( $wp_filter['wp_head']->callbacks as $prio => $cbs ) {
+						foreach ( $cbs as $id => $cb ) {
+							if ( $prio < 2 ) {
+								$kopf[] = $prio . ': ' . ( is_string( $cb['function'] ) ? $cb['function'] : $id );
+							}
+						}
+					}
+				}
+				ob_start();
+				kr_cookie_consent_kopf();
+				$ausgabe = ob_get_clean();
+				return array(
+					'hook_registriert' => has_action( 'wp_head', 'kr_cookie_consent_kopf' ),
+					'aktiv_filter'     => (bool) apply_filters( 'kr_cookie_consent_aktiv', true ),
+					'filter_anzahl'    => isset( $wp_filter['kr_cookie_consent_aktiv'] ) ? count( $wp_filter['kr_cookie_consent_aktiv']->callbacks ) : 0,
+					'ausgabe_laenge'   => strlen( $ausgabe ),
+					'wp_head_frueh'    => $kopf,
+					'remove_all_wp_head' => did_action( 'kr_never' ),
+				);
+			},
+		)
+	);
+} );
