@@ -233,6 +233,7 @@ require_once get_stylesheet_directory() . '/inc/cookie-consent.php';
 require_once get_stylesheet_directory() . '/inc/ratgeber.php';
 require_once get_stylesheet_directory() . '/inc/produktfeed.php';
 require_once get_stylesheet_directory() . '/inc/veroeffentlichen-sperre.php';
+require_once get_stylesheet_directory() . '/inc/schema-produkt.php';
 
 /**
  * kreativrohlinge.de – Produktliste und Produktbearbeitung im Backend: Darstellung der Zusatzspalten/-felder.
