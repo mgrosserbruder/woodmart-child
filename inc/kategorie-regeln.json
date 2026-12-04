@@ -1,6 +1,6 @@
 {
 	"version": 2,
-	"stand": "2026-10-26",
+	"stand": "2026-12-04",
 	"hinweis": "VORSCHLAG (Trockenlauf). Ziele = auf staging.kreativrohlinge.de vorhandene Kategorien. Reihenfolge = Priorität: g… exakter G&S-Modellname (Ziel aus Stammdaten), z… Unterkategorie-Schlüsselwörter, r… Schlüsselwörter. Erzeugt mit docs/sortiment/werkzeuge/kategorie_regeln_erzeugen.py.",
 	"einstellungen": {
 		"zielgruppen_behalten": [
@@ -12108,6 +12108,15 @@
 			],
 			"ziel": "shopper",
 			"ziel_name": "Baumwolltaschen & Shopper"
+		},
+		{
+			"id": "r00-werkzeug-hilfsmittel",
+			"beschreibung": "Schlüsselwörter: Zubehör & Verpackung › Werkzeug & Hilfsmittel (G&S-Kategorie „Werkzeuge“, freigeschaltet 12/2026)",
+			"muster": [
+				"pinzette|hitzeband|hitzebeständiges klebeband|thermo-?klebeband|thermoband|heat ?tape|klebeband|entgitter|weeding|rakel|schneidematte|teflon|silikonmatte|transferband"
+			],
+			"ziel": "werkzeug-hilfsmittel",
+			"ziel_name": "Werkzeug & Hilfsmittel"
 		},
 		{
 			"id": "r01-zubehoer-verpackung",
