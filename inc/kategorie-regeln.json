@@ -12302,7 +12302,7 @@
 			"id": "r21-kissen-decken",
 			"beschreibung": "Schlüsselwörter: Wohnen & Deko › Kissen & Decken",
 			"muster": [
-				"kissen|blanket|decke|throw"
+				"kissen|blanket|decke(?:n)?\\b|throw"
 			],
 			"ziel": "kissen-decken",
 			"ziel_name": "Kissen & Decken"
