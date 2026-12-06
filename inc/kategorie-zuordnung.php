@@ -251,6 +251,32 @@ function kr_kategorie_neue_ids( $ist, $ziel_id, $einstellungen ) {
 }
 
 /**
+ * Geschützte Sortimente: Produkte, die bereits in „werkzeug-hilfsmittel“ (oder einer Unterkategorie)
+ * liegen oder per Meta `kr_import_sortiment` als Werkzeug-Import markiert sind, werden nicht nach
+ * Namenswörtern umsortiert (z. B. „Flasche“, „Handschuh“, „Magnet“ bei Werkzeugen).
+ *
+ * @param WC_Product $produkt Produktobjekt.
+ * @return bool
+ */
+function kr_kategorie_geschuetzt( $produkt ) {
+	$sortiment = (string) $produkt->get_meta( 'kr_import_sortiment', true );
+	if ( 0 === strpos( $sortiment, 'werkzeuge' ) ) {
+		return true;
+	}
+	$schutz_id = kr_kategorie_id_per_slug( 'werkzeug-hilfsmittel' );
+	if ( ! $schutz_id ) {
+		return false;
+	}
+	foreach ( $produkt->get_category_ids() as $id ) {
+		$id = (int) $id;
+		if ( $id === $schutz_id || term_is_ancestor_of( $schutz_id, $id, 'product_cat' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Kern: Kategorien eines Produktobjekts gemäß Regeln setzen (vor dem Speichern).
  *
  * Eingehängt in `woocommerce_rest_pre_insert_product_object` – dieser Filter läuft in
@@ -290,6 +316,11 @@ function kr_kategorie_zuordnung_rest( $produkt, $anfrage, $neu_anlage ) {
 
 	if ( 'yes' === $produkt->get_meta( KR_KATEGORIE_META_MANUELL, true ) ) {
 		kr_kategorie_log( $kennung . ': manuell gepflegt (' . KR_KATEGORIE_META_MANUELL . ') – unverändert.' );
+		return $produkt;
+	}
+
+	if ( kr_kategorie_geschuetzt( $produkt ) ) {
+		kr_kategorie_log( $kennung . ': Werkzeug-Sortiment (Kategorie werkzeug-hilfsmittel bzw. kr_import_sortiment) – unverändert.' );
 		return $produkt;
 	}
 
