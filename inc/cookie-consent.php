@@ -48,6 +48,34 @@ function kr_cookie_consent_link() {
 <script>
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#cookie-einstellungen"]');if(!a){return;}e.preventDefault();if(window.UC_UI&&typeof window.UC_UI.showSecondLayer==='function'){window.UC_UI.showSecondLayer();}});
 </script>
+<script>
+/* Mobil: Usercentrics-Datenschutz-Button (Shadow-DOM) über die WoodMart-Toolbar schieben und ausblenden, solange ein Seitenpanel (Menü, Warenkorb, Login) offen ist. */
+(function(){
+	var CSS = ':host(.kr-uc-toolbar) [data-testid="uc-privacy-button"]{bottom:calc(var(--kr-uc-unten,67px) + env(safe-area-inset-bottom,0px)) !important}'
+		+ ':host(.kr-uc-panel) [data-testid="uc-privacy-button"]{display:none !important}';
+	function host(){ return document.getElementById('usercentrics-root'); }
+	function lage(){
+		var h = host(); if (!h) { return; }
+		var t = document.querySelector('.wd-toolbar');
+		var sichtbar = t && t.offsetHeight > 0 && getComputedStyle(t).display !== 'none';
+		h.classList.toggle('kr-uc-toolbar', !!sichtbar);
+		if (sichtbar) { h.style.setProperty('--kr-uc-unten', (t.offsetHeight + 12) + 'px'); }
+		h.classList.toggle('kr-uc-panel', !!document.querySelector('.wd-side-hidden.wd-opened'));
+	}
+	function einbauen(){
+		var h = host();
+		if (!h || !h.shadowRoot) { return false; }
+		if (!h.shadowRoot.getElementById('kr-uc-style')) {
+			var s = document.createElement('style'); s.id = 'kr-uc-style'; s.textContent = CSS; h.shadowRoot.appendChild(s);
+		}
+		lage();
+		return true;
+	}
+	var n = 0, iv = setInterval(function(){ if (einbauen() || ++n > 60) { clearInterval(iv); } }, 500);
+	window.addEventListener('resize', lage);
+	new MutationObserver(lage).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 	<?php
 }
 add_action( 'wp_footer', 'kr_cookie_consent_link', 99 );
