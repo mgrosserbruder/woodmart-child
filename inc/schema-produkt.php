@@ -33,3 +33,10 @@ add_filter( 'rank_math/snippet/rich_snippet_product_entity', function ( $entity 
 	}
 	return $entity;
 }, 20 );
+
+/**
+ * XML-Sitemap immer frisch erzeugen: Der Rank-Math-Sitemap-Cache lieferte nach vielen Veröffentlichungen
+ * (Werkzeug-Import) veraltete Stände – fehlende Produkte, Entwürfe, doppelte Einträge. Bei ~250 Produkten
+ * ist die Sitemap ohne Cache schnell genug; WP Super Cache schließt Sitemaps ebenfalls aus.
+ */
+add_filter( 'rank_math/sitemap/enable_caching', '__return_false' );
