@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 const KR_FEED_PFAD    = 'produktfeed.xml';
 const KR_FEED_CACHE   = 'kr_produktfeed_xml';
-const KR_FEED_REWRITE = '1';
+const KR_FEED_REWRITE = '2';
 
 add_action( 'init', function () {
 	add_rewrite_rule( '^produktfeed\.xml$', 'index.php?kr_produktfeed=1', 'top' );
