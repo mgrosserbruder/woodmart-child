@@ -79,12 +79,15 @@ add_filter(
 		if ( function_exists( 'WC' ) && WC()->session ) {
 			$offen = (array) WC()->session->get( 'kr_ga4_add', array() );
 			if ( $offen ) {
+				$praezision = ini_get( 'serialize_precision' );
+				ini_set( 'serialize_precision', '-1' );
 				$daten = wp_json_encode(
 					array(
 						'id'    => wp_generate_uuid4(),
 						'items' => array_values( $offen ),
 					)
 				);
+				ini_set( 'serialize_precision', $praezision );
 				WC()->session->set( 'kr_ga4_add', array() );
 			}
 		}
@@ -173,12 +176,16 @@ add_action(
 			return;
 		}
 		$ereignisse = kr_ga4_seiten_ereignisse();
+		$praezision = ini_get( 'serialize_precision' );
+		ini_set( 'serialize_precision', '-1' ); // 10.95 statt 10.949999… im JSON
+		$ereignisse_json = wp_json_encode( $ereignisse );
+		ini_set( 'serialize_precision', $praezision );
 		?>
 <div class="kr-ga4-add" hidden data-ga=""></div>
 <script id="kr-ga4-ecommerce">
 (function () {
 	var GA_ID = <?php echo wp_json_encode( KR_GA4_ID ); ?>;
-	var seite = <?php echo wp_json_encode( $ereignisse ); ?>;
+	var seite = <?php echo $ereignisse_json; // phpcs:ignore WordPress.Security.EscapeOutput ?>;
 	var warteschlange = [];
 	var versuche = 0;
 

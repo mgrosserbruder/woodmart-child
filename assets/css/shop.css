@@ -1007,3 +1007,11 @@ html body .wd-product .wc-gzd-additional-info.shipping-costs-info a {
 	body.woocommerce-cart .cart_totals .wc-gzd-additional-wrapper,
 	body.woocommerce-cart .cart_totals p.wc-gzd-additional-info { text-align: start; padding-top: 0; }
 }
+
+/* Warenkorb: Fortschritt zum nächsten Ziel (Mindestbestellwert / ohne Zuschlag / versandfrei) – 1.2.67 */
+.cart_totals tr.kr-ziel td { display: block !important; padding: 14px 0 !important; text-align: start !important; }
+.cart_totals tr.kr-ziel td::before { content: none !important; }
+.kr-ziel__text { font-size: .95em; line-height: 1.4; color: var(--kr-color-heading, #1f3a5f); margin-bottom: 8px; }
+.kr-ziel__text .amount { font-weight: 700; }
+.kr-ziel__balken { height: 8px; border-radius: 99px; background: #e5e9f0; overflow: hidden; }
+.kr-ziel__balken span { display: block; height: 100%; border-radius: inherit; background: #2e7d4f; transition: width .4s ease; }

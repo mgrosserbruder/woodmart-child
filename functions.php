@@ -72,9 +72,8 @@ const KR_MINDESTBESTELLWERT     = 30;    // darunter keine Bestellung möglich
 const KR_MINDERMENGE_GRENZE     = 50;    // darunter Mindermengenzuschlag
 const KR_MINDERMENGE_ZUSCHLAG   = 4.95;
 
-// Mindestbestellwert
+// Mindestbestellwert (blockiert die Bestellung)
 add_action('woocommerce_checkout_process', 'mindestbestellwert_pruefen');
-add_action('woocommerce_before_cart_contents', 'mindestbestellwert_pruefen');
 add_action('woocommerce_cart_has_errors', 'mindestbestellwert_pruefen');
 function mindestbestellwert_pruefen() {
     global $woocommerce;
@@ -85,19 +84,6 @@ function mindestbestellwert_pruefen() {
             ' mehr in den Warenkorb.',
             'error'
         );
-    }
-}
-// Hinweis in Cart Totals
-add_action('woocommerce_cart_totals_before_order_total', 'mindestbestellwert_hinweis_cart');
-function mindestbestellwert_hinweis_cart() {
-    global $woocommerce;
-    $subtotal = $woocommerce->cart->subtotal;
-    if ($subtotal < KR_MINDESTBESTELLWERT) {
-        $rest = wc_price(KR_MINDESTBESTELLWERT - $subtotal);
-        echo '<tr><td colspan="2" style="color:#B3261E;font-weight:bold;padding:10px 0;">
-            Mindestbestellwert ' . KR_MINDESTBESTELLWERT . ' € nicht erreicht.<br>
-            <small>Bitte lege noch ' . $rest . ' mehr in den Warenkorb.</small>
-        </td></tr>';
     }
 }
 
@@ -116,7 +102,8 @@ echo '<div style="background:#B3261E;color:white;padding:15px;margin-bottom:20px
 }
 
 /**
- * Mindermengenzuschlag: Warenwert ab Mindestbestellwert, aber unter KR_MINDERMENGE_GRENZE.
+ * Mindermengenzuschlag (Name wie in den Rechtstexten): nur ab Mindestbestellwert und unter
+ * KR_MINDERMENGE_GRENZE – darunter ist ohnehin keine Bestellung möglich (Fix 1.2.67).
  * Läuft für den klassischen und den Block-Warenkorb (Store API rechnet Gebühren über diesen Hook).
  * Kleinunternehmer: ohne Steuer.
  */
@@ -125,20 +112,67 @@ function kr_mindermengenzuschlag( $cart ) {
 		return;
 	}
 	$warenwert = (float) $cart->get_subtotal();
-	if ( $warenwert > 0 && $warenwert < KR_MINDERMENGE_GRENZE ) {
+	if ( $warenwert >= KR_MINDESTBESTELLWERT && $warenwert < KR_MINDERMENGE_GRENZE ) {
 		$cart->add_fee( sprintf( 'Mindermengenzuschlag (entfällt ab %d €)', KR_MINDERMENGE_GRENZE ), KR_MINDERMENGE_ZUSCHLAG, false );
 	}
 }
 add_action( 'woocommerce_cart_calculate_fees', 'kr_mindermengenzuschlag' );
 
-/** Hinweis im klassischen Warenkorb, wie viel bis zum Wegfall des Zuschlags fehlt. */
-function kr_mindermenge_hinweis() {
-	$warenwert = (float) WC()->cart->get_subtotal();
-	if ( $warenwert >= KR_MINDESTBESTELLWERT && $warenwert < KR_MINDERMENGE_GRENZE ) {
-		wc_print_notice( sprintf( 'Noch %s bis %d € – dann entfällt der Mindermengenzuschlag von %s.', wc_price( KR_MINDERMENGE_GRENZE - $warenwert ), KR_MINDERMENGE_GRENZE, wc_price( KR_MINDERMENGE_ZUSCHLAG ) ), 'notice' );
+/** Grenze für kostenlosen Versand aus der passenden Versandzone (0 = keine). */
+function kr_versandfrei_ab() {
+	if ( ! WC()->cart ) {
+		return 0;
 	}
+	$pakete = WC()->cart->get_shipping_packages();
+	if ( ! $pakete ) {
+		return 0;
+	}
+	$zone = WC_Shipping_Zones::get_zone_matching_package( reset( $pakete ) );
+	foreach ( $zone->get_shipping_methods( true ) as $methode ) {
+		if ( 'free_shipping' === $methode->id && 'min_amount' === $methode->get_option( 'requires' ) ) {
+			return (float) $methode->get_option( 'min_amount' );
+		}
+	}
+	return 0;
 }
-add_action( 'woocommerce_before_cart_table', 'kr_mindermenge_hinweis' );
+
+/**
+ * Fortschrittsanzeige im Warenkorb statt roter Warnungen: nächstes Ziel
+ * (Mindestbestellwert → ohne Mindermengenzuschlag → kostenloser Versand) mit Balken.
+ */
+function kr_warenkorb_ziel() {
+	if ( ! WC()->cart || WC()->cart->is_empty() ) {
+		return;
+	}
+	$wert   = (float) WC()->cart->get_subtotal();
+	$frei   = kr_versandfrei_ab();
+	$ziele  = array(
+		array( KR_MINDESTBESTELLWERT, 'Noch %s bis zum Mindestbestellwert von %s.' ),
+		array( KR_MINDERMENGE_GRENZE, 'Noch %s – dann entfällt der Mindermengenzuschlag.' ),
+	);
+	if ( $frei > KR_MINDERMENGE_GRENZE ) {
+		$ziele[] = array( $frei, 'Noch %s bis zum kostenlosen Versand.' );
+	}
+	$text  = '';
+	$start = 0;
+	$ziel  = 0;
+	foreach ( $ziele as $z ) {
+		if ( $wert < $z[0] ) {
+			$ziel = $z[0];
+			$text = sprintf( $z[1], wc_price( $z[0] - $wert ), wc_price( $z[0] ) );
+			break;
+		}
+		$start = $z[0];
+	}
+	if ( ! $ziel ) {
+		$text = $frei ? '&#10003; Ohne Mindermengenzuschlag und mit kostenlosem Versand.' : '&#10003; Ohne Mindermengenzuschlag.';
+	}
+	$prozent = $ziel ? max( 4, min( 100, round( ( $wert - $start ) / ( $ziel - $start ) * 100 ) ) ) : 100;
+	echo '<tr class="kr-ziel"><td colspan="2"><div class="kr-ziel__text">' . wp_kses_post( $text ) . '</div>'
+		. '<div class="kr-ziel__balken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . esc_attr( $prozent ) . '">'
+		. '<span style="width:' . esc_attr( $prozent ) . '%"></span></div></td></tr>';
+}
+add_action( 'woocommerce_cart_totals_before_order_total', 'kr_warenkorb_ziel' );
 
 /**
  * kreativrohlinge.de – Mindestbestellwert auch für den Block-Warenkorb und die Block-Kasse.
