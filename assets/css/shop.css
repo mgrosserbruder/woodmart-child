@@ -978,3 +978,32 @@ html body .wd-product .wc-gzd-additional-info.shipping-costs-info a {
 }
 
 .wd-product.status-private .product-element-top::before { content: "Privat"; }
+
+/* Warenkorb-Summe mobil: nur noch eine Karte statt drei verschachtelter Kästen (1.2.66) */
+@media (max-width: 768.98px) {
+	body.woocommerce-cart .e-con:has(> .elementor-element .cart_totals) {
+		--padding-top: 0px; --padding-right: 0px; --padding-bottom: 0px; --padding-left: 0px;
+		background: transparent !important;
+	}
+	body.woocommerce-cart .woocommerce .cart_totals,
+	body.woocommerce-cart .woocommerce .cart_totals .cart-totals-inner {
+		padding: 20px 16px !important;
+		border-radius: 16px !important;
+	}
+	body.woocommerce-cart .woocommerce .cart_totals .cart-totals-inner { padding: 0 !important; background: transparent !important; border: 0 !important; }
+	body.woocommerce-cart .woocommerce .cart_totals table.shop_table {
+		border: 0 !important; border-radius: 0 !important; background: transparent !important; margin-bottom: 16px;
+	}
+	body.woocommerce-cart .cart_totals .shop_table_responsive tr { padding: 12px 0; }
+	body.woocommerce-cart .cart_totals .shop_table_responsive tr td {
+		gap: 4px 12px; flex-wrap: wrap; align-items: baseline;
+	}
+	body.woocommerce-cart .cart_totals .shop_table_responsive tr td::before {
+		flex: 1 1 auto; max-width: 70%; text-align: start; line-height: 1.35;
+	}
+	body.woocommerce-cart .cart_totals .shop_table_responsive tr.fee td::before { font-size: .95em; }
+	body.woocommerce-cart .cart_totals .shop_table_responsive tr.fee td > * { margin-inline-start: auto; }
+	body.woocommerce-cart .cart_totals tr.order-total-small-business-notice td { justify-content: flex-start; text-align: start; }
+	body.woocommerce-cart .cart_totals .wc-gzd-additional-wrapper,
+	body.woocommerce-cart .cart_totals p.wc-gzd-additional-info { text-align: start; padding-top: 0; }
+}
