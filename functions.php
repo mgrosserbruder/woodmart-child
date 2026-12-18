@@ -124,10 +124,16 @@ function kr_versandfrei_ab() {
 		return 0;
 	}
 	$pakete = WC()->cart->get_shipping_packages();
-	if ( ! $pakete ) {
-		return 0;
+	$paket  = $pakete ? reset( $pakete ) : array();
+	// Noch keine Lieferadresse (erster Besuch): Zone des Shop-Landes (Deutschland) verwenden.
+	if ( empty( $paket['destination']['country'] ) ) {
+		$paket['destination'] = array(
+			'country'  => WC()->countries->get_base_country(),
+			'state'    => '',
+			'postcode' => '',
+		);
 	}
-	$zone = WC_Shipping_Zones::get_zone_matching_package( reset( $pakete ) );
+	$zone = WC_Shipping_Zones::get_zone_matching_package( $paket );
 	foreach ( $zone->get_shipping_methods( true ) as $methode ) {
 		if ( 'free_shipping' === $methode->id && 'min_amount' === $methode->get_option( 'requires' ) ) {
 			return (float) $methode->get_option( 'min_amount' );
