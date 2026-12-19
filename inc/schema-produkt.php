@@ -25,6 +25,31 @@ add_filter( 'rank_math/snippet/rich_snippet_product_entity', function ( $entity 
 			$entity['brand'] = array( '@type' => 'Brand', 'name' => $marken[0]->name );
 		}
 	}
+	// Lieferzeit für Google (offers.shippingDetails.deliveryTime): gesamt 2–5 Werktage
+	// = Bearbeitung 1–3 Werktage + Versand (DHL) 1–2 Werktage, Mo–Fr. Angabe des Betreibers vom 19.12.2026.
+	$angebote = isset( $entity['offers']['@type'] ) ? array( &$entity['offers'] ) : array();
+	if ( ! $angebote && ! empty( $entity['offers'] ) && is_array( $entity['offers'] ) ) {
+		foreach ( $entity['offers'] as &$angebot ) {
+			$angebote[] = &$angebot;
+		}
+		unset( $angebot );
+	}
+	foreach ( $angebote as &$angebot ) {
+		if ( ! is_array( $angebot ) || empty( $angebot['shippingDetails'] ) || ! is_array( $angebot['shippingDetails'] ) ) {
+			continue;
+		}
+		$angebot['shippingDetails']['deliveryTime'] = array(
+			'@type'            => 'ShippingDeliveryTime',
+			'businessDays'     => array(
+				'@type'     => 'OpeningHoursSpecification',
+				'dayOfWeek' => array( 'https://schema.org/Monday', 'https://schema.org/Tuesday', 'https://schema.org/Wednesday', 'https://schema.org/Thursday', 'https://schema.org/Friday' ),
+			),
+			'handlingTime'     => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY' ),
+			'transitTime'      => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'DAY' ),
+		);
+	}
+	unset( $angebot );
+
 	if ( empty( $entity['mpn'] ) ) {
 		$mpn = (string) $product->get_meta( '_ts_mpn' );
 		if ( '' !== $mpn ) {
