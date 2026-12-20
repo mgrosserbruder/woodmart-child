@@ -80,20 +80,22 @@ function kr_schema_versandregeln() {
 	);
 	$pauschale = null;
 	$frei_ab   = 0.0;
-	foreach ( $zone->get_shipping_methods( true ) as $methode ) {
-		if ( 'flat_rate' === $methode->id && null === $pauschale ) {
-			$kosten = str_replace( ',', '.', (string) $methode->get_option( 'cost' ) );
+	// Methoden direkt aus der Datenbank (ohne Frontend-Filter, die je nach leerem Warenkorb
+	// „Kostenloser Versand“ ausblenden) und ihre Instanz-Einstellungen lesen.
+	$speicher = WC_Data_Store::load( 'shipping-zone' );
+	foreach ( (array) $speicher->get_methods( $zone->get_id(), true ) as $zeile ) {
+		$einst = (array) get_option( 'woocommerce_' . $zeile->method_id . '_' . $zeile->instance_id . '_settings', array() );
+		if ( 'flat_rate' === $zeile->method_id && null === $pauschale && isset( $einst['cost'] ) ) {
+			$kosten = str_replace( ',', '.', (string) $einst['cost'] );
 			if ( is_numeric( $kosten ) ) {
 				$pauschale = (float) $kosten;
 			}
 		}
-		if ( 'free_shipping' === $methode->id ) {
-			// Instanz-Einstellungen direkt lesen (get_option der Methode lieferte im Frontend leer).
-			$einst    = (array) get_option( 'woocommerce_free_shipping_' . $methode->get_instance_id() . '_settings', array() );
-			$benoetigt = isset( $einst['requires'] ) ? $einst['requires'] : $methode->get_option( 'requires' );
-			$mindest   = isset( $einst['min_amount'] ) ? $einst['min_amount'] : $methode->get_option( 'min_amount' );
-			if ( in_array( $benoetigt, array( 'min_amount', 'either' ), true ) && is_numeric( str_replace( ',', '.', (string) $mindest ) ) ) {
-				$frei_ab = (float) str_replace( ',', '.', (string) $mindest );
+		if ( 'free_shipping' === $zeile->method_id && isset( $einst['requires'], $einst['min_amount'] )
+			&& in_array( $einst['requires'], array( 'min_amount', 'either' ), true ) ) {
+			$mindest = str_replace( ',', '.', (string) $einst['min_amount'] );
+			if ( is_numeric( $mindest ) ) {
+				$frei_ab = (float) $mindest;
 			}
 		}
 	}
