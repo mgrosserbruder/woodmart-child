@@ -60,14 +60,46 @@ add_filter( 'rank_math/snippet/rich_snippet_product_entity', function ( $entity 
 }, 20 );
 
 /**
- * Lieferzeit nachträglich im fertigen JSON-LD ergänzen: shippingDetails wird erst nach dem
- * Produkt-Filter oben angefügt, daher hier am Ende (Priorität 999) über den ganzen Graphen.
+ * Versandregeln des Shops aus WooCommerce (Versandzone des Shop-Landes): Pauschale und
+ * Grenze für kostenlosen Versand. Ändert sich etwas in WooCommerce → Versand, folgt das Schema.
+ *
+ * @return array{land:string,pauschale:float,frei_ab:float}|null
  */
-add_filter( 'rank_math/json_ld', function ( $daten ) {
-	if ( ! is_singular( 'product' ) || ! is_array( $daten ) ) {
-		return $daten;
+function kr_schema_versandregeln() {
+	static $regeln = false;
+	if ( false !== $regeln ) {
+		return $regeln;
 	}
-	$lieferzeit = array(
+	$regeln = null;
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return $regeln;
+	}
+	$land = WC()->countries->get_base_country();
+	$zone = WC_Shipping_Zones::get_zone_matching_package(
+		array( 'destination' => array( 'country' => $land, 'state' => '', 'postcode' => '' ) )
+	);
+	$pauschale = null;
+	$frei_ab   = 0.0;
+	foreach ( $zone->get_shipping_methods( true ) as $methode ) {
+		if ( 'flat_rate' === $methode->id && null === $pauschale ) {
+			$kosten = str_replace( ',', '.', (string) $methode->get_option( 'cost' ) );
+			if ( is_numeric( $kosten ) ) {
+				$pauschale = (float) $kosten;
+			}
+		}
+		if ( 'free_shipping' === $methode->id && 'min_amount' === $methode->get_option( 'requires' ) ) {
+			$frei_ab = (float) $methode->get_option( 'min_amount' );
+		}
+	}
+	if ( null !== $pauschale ) {
+		$regeln = array( 'land' => $land, 'pauschale' => $pauschale, 'frei_ab' => $frei_ab );
+	}
+	return $regeln;
+}
+
+/** Lieferzeit 2–5 Werktage = Bearbeitung 1–3 + Versand 1–2 (Angabe Betreiber 19.12.2026). */
+function kr_schema_lieferzeit() {
+	return array(
 		'@type'        => 'ShippingDeliveryTime',
 		'businessDays' => array(
 			'@type'     => 'OpeningHoursSpecification',
@@ -76,30 +108,79 @@ add_filter( 'rank_math/json_ld', function ( $daten ) {
 		'handlingTime' => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY' ),
 		'transitTime'  => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'DAY' ),
 	);
-	$ergaenzen = function ( &$knoten ) use ( &$ergaenzen, $lieferzeit ) {
+}
+
+/**
+ * Fertiges JSON-LD (Priorität 999, nach Rank Math):
+ * - Produkt-Offer: Versandkosten wie an der Kasse für dieses Produkt allein (Pauschale, 0 € ab
+ *   der Versandfrei-Grenze) plus Lieferzeit.
+ * - Organization: Versandrichtlinie des Händlers nach Bestellwert (hasShippingService), damit
+ *   Google „kostenlos ab …“ kennt. Der Mindermengenzuschlag ist keine Versandgebühr und wird
+ *   – wie an der Kasse – nicht als Versandkosten ausgewiesen.
+ */
+add_filter( 'rank_math/json_ld', function ( $daten ) {
+	if ( ! is_array( $daten ) ) {
+		return $daten;
+	}
+	$regeln     = kr_schema_versandregeln();
+	$lieferzeit = kr_schema_lieferzeit();
+	$waehrung   = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'EUR';
+	$betrag     = function ( $wert ) {
+		return number_format( (float) $wert, 2, '.', '' );
+	};
+
+	$versand_fuer = function ( $preis, $alt ) use ( $regeln, $lieferzeit, $waehrung, $betrag ) {
+		$details = is_array( $alt ) && isset( $alt['@type'] ) ? $alt : array( '@type' => 'OfferShippingDetails' );
+		if ( $regeln ) {
+			$kosten = ( $regeln['frei_ab'] > 0 && (float) $preis >= $regeln['frei_ab'] ) ? 0 : $regeln['pauschale'];
+			$details['shippingRate']        = array( '@type' => 'MonetaryAmount', 'value' => $betrag( $kosten ), 'currency' => $waehrung );
+			$details['shippingDestination'] = array( '@type' => 'DefinedRegion', 'addressCountry' => $regeln['land'] );
+		}
+		$details['deliveryTime'] = $lieferzeit;
+		return $details;
+	};
+
+	$bearbeiten = function ( &$knoten ) use ( &$bearbeiten, $versand_fuer, $regeln, $lieferzeit, $waehrung, $betrag ) {
 		if ( ! is_array( $knoten ) ) {
 			return;
 		}
-		if ( isset( $knoten['shippingDetails'] ) && is_array( $knoten['shippingDetails'] ) ) {
-			if ( isset( $knoten['shippingDetails']['@type'] ) ) {
-				$knoten['shippingDetails']['deliveryTime'] = $lieferzeit;
-			} else {
-				foreach ( $knoten['shippingDetails'] as &$sd ) {
-					if ( is_array( $sd ) ) {
-						$sd['deliveryTime'] = $lieferzeit;
-					}
+		$typ = isset( $knoten['@type'] ) ? (array) $knoten['@type'] : array();
+		if ( is_singular( 'product' ) && array_intersect( $typ, array( 'Offer', 'AggregateOffer' ) ) && isset( $knoten['shippingDetails'] ) ) {
+			$preis = isset( $knoten['price'] ) ? $knoten['price'] : ( isset( $knoten['lowPrice'] ) ? $knoten['lowPrice'] : 0 );
+			$knoten['shippingDetails'] = $versand_fuer( $preis, $knoten['shippingDetails'] );
+		}
+		if ( $regeln && in_array( 'Organization', $typ, true ) && isset( $knoten['@id'] ) && '#organization' === substr( (string) $knoten['@id'], -13 ) && empty( $knoten['hasShippingService'] ) ) {
+			$stufe = function ( $min, $max, $kosten ) use ( $regeln, $lieferzeit, $waehrung, $betrag ) {
+				$wert = array( '@type' => 'MonetaryAmount', 'currency' => $waehrung, 'minValue' => $betrag( $min ) );
+				if ( null !== $max ) {
+					$wert['maxValue'] = $betrag( $max );
 				}
-				unset( $sd );
-			}
+				return array(
+					'@type'               => 'ShippingConditions',
+					'shippingDestination' => array( '@type' => 'DefinedRegion', 'addressCountry' => $regeln['land'] ),
+					'orderValue'          => $wert,
+					'shippingRate'        => array( '@type' => 'MonetaryAmount', 'value' => $betrag( $kosten ), 'currency' => $waehrung ),
+					'transitTime'         => $lieferzeit['transitTime'],
+				);
+			};
+			$bedingungen = $regeln['frei_ab'] > 0
+				? array( $stufe( 0, $regeln['frei_ab'] - 0.01, $regeln['pauschale'] ), $stufe( $regeln['frei_ab'], null, 0 ) )
+				: array( $stufe( 0, null, $regeln['pauschale'] ) );
+			$knoten['hasShippingService'] = array(
+				'@type'              => 'ShippingService',
+				'name'               => 'Paketversand',
+				'handlingTime'       => array( '@type' => 'ServicePeriod', 'duration' => $lieferzeit['handlingTime'], 'businessDays' => $lieferzeit['businessDays'] ),
+				'shippingConditions' => $bedingungen,
+			);
 		}
 		foreach ( $knoten as &$kind ) {
 			if ( is_array( $kind ) ) {
-				$ergaenzen( $kind );
+				$bearbeiten( $kind );
 			}
 		}
 		unset( $kind );
 	};
-	$ergaenzen( $daten );
+	$bearbeiten( $daten );
 	return $daten;
 }, 999 );
 
