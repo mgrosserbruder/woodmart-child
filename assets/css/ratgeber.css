@@ -29,3 +29,17 @@
 .kr-kasten--achtung { border-left-color: var(--kr-color-sale); background: #FBEDEC; }
 .kr-kasten__titel { font-weight: 700; margin: 0 0 4px; color: var(--kr-color-heading); }
 .kr-kasten p:last-child { margin-bottom: 0; }
+
+/* Beitragsbild in der Einzelansicht kleiner (Wunsch Betreiber 20.12.2026) – Übersicht und Produkte unverändert */
+.single-post .post-single-page .wd-post-image { text-align: center; margin-bottom: 25px; }
+.single-post .post-single-page .wd-post-image img {
+	display: inline-block;
+	width: auto;
+	max-width: min(480px, 100%);
+	max-height: 380px;
+	height: auto;
+	object-fit: contain;
+}
+@media (max-width: 600px) {
+	.single-post .post-single-page .wd-post-image img { max-width: 100%; }
+}
