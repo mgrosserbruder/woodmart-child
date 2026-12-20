@@ -60,6 +60,50 @@ add_filter( 'rank_math/snippet/rich_snippet_product_entity', function ( $entity 
 }, 20 );
 
 /**
+ * Lieferzeit nachträglich im fertigen JSON-LD ergänzen: shippingDetails wird erst nach dem
+ * Produkt-Filter oben angefügt, daher hier am Ende (Priorität 999) über den ganzen Graphen.
+ */
+add_filter( 'rank_math/json_ld', function ( $daten ) {
+	if ( ! is_singular( 'product' ) || ! is_array( $daten ) ) {
+		return $daten;
+	}
+	$lieferzeit = array(
+		'@type'        => 'ShippingDeliveryTime',
+		'businessDays' => array(
+			'@type'     => 'OpeningHoursSpecification',
+			'dayOfWeek' => array( 'https://schema.org/Monday', 'https://schema.org/Tuesday', 'https://schema.org/Wednesday', 'https://schema.org/Thursday', 'https://schema.org/Friday' ),
+		),
+		'handlingTime' => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY' ),
+		'transitTime'  => array( '@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 2, 'unitCode' => 'DAY' ),
+	);
+	$ergaenzen = function ( &$knoten ) use ( &$ergaenzen, $lieferzeit ) {
+		if ( ! is_array( $knoten ) ) {
+			return;
+		}
+		if ( isset( $knoten['shippingDetails'] ) && is_array( $knoten['shippingDetails'] ) ) {
+			if ( isset( $knoten['shippingDetails']['@type'] ) ) {
+				$knoten['shippingDetails']['deliveryTime'] = $lieferzeit;
+			} else {
+				foreach ( $knoten['shippingDetails'] as &$sd ) {
+					if ( is_array( $sd ) ) {
+						$sd['deliveryTime'] = $lieferzeit;
+					}
+				}
+				unset( $sd );
+			}
+		}
+		foreach ( $knoten as &$kind ) {
+			if ( is_array( $kind ) ) {
+				$ergaenzen( $kind );
+			}
+		}
+		unset( $kind );
+	};
+	$ergaenzen( $daten );
+	return $daten;
+}, 999 );
+
+/**
  * XML-Sitemap immer frisch erzeugen: Der Rank-Math-Sitemap-Cache lieferte nach vielen Veröffentlichungen
  * (Werkzeug-Import) veraltete Stände – fehlende Produkte, Entwürfe, doppelte Einträge. Bei ~250 Produkten
  * ist die Sitemap ohne Cache schnell genug; WP Super Cache schließt Sitemaps ebenfalls aus.
