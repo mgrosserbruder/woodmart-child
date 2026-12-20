@@ -87,8 +87,14 @@ function kr_schema_versandregeln() {
 				$pauschale = (float) $kosten;
 			}
 		}
-		if ( 'free_shipping' === $methode->id && 'min_amount' === $methode->get_option( 'requires' ) ) {
-			$frei_ab = (float) $methode->get_option( 'min_amount' );
+		if ( 'free_shipping' === $methode->id ) {
+			// Instanz-Einstellungen direkt lesen (get_option der Methode lieferte im Frontend leer).
+			$einst    = (array) get_option( 'woocommerce_free_shipping_' . $methode->get_instance_id() . '_settings', array() );
+			$benoetigt = isset( $einst['requires'] ) ? $einst['requires'] : $methode->get_option( 'requires' );
+			$mindest   = isset( $einst['min_amount'] ) ? $einst['min_amount'] : $methode->get_option( 'min_amount' );
+			if ( in_array( $benoetigt, array( 'min_amount', 'either' ), true ) && is_numeric( str_replace( ',', '.', (string) $mindest ) ) ) {
+				$frei_ab = (float) str_replace( ',', '.', (string) $mindest );
+			}
 		}
 	}
 	if ( null !== $pauschale ) {
