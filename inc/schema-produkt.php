@@ -109,3 +109,21 @@ add_filter( 'rank_math/json_ld', function ( $daten ) {
  * ist die Sitemap ohne Cache schnell genug; WP Super Cache schließt Sitemaps ebenfalls aus.
  */
 add_filter( 'rank_math/sitemap/enable_caching', '__return_false' );
+
+/**
+ * Germanized-Lieferzeit „2-5 Werktage“ einmalig anlegen (Angabe des Betreibers vom 19.12.2026),
+ * damit sie als Fallback gewählt werden kann. Die Fallback-Einstellung selbst wird in
+ * WooCommerce → Einstellungen → Germanized gesetzt; hier wird nur der Begriff angelegt.
+ */
+add_action( 'init', function () {
+	if ( get_option( 'kr_lieferzeit_angelegt' ) || ! taxonomy_exists( 'product_delivery_time' ) ) {
+		return;
+	}
+	if ( ! term_exists( '2-5 Werktage', 'product_delivery_time' ) ) {
+		$ergebnis = wp_insert_term( '2-5 Werktage', 'product_delivery_time', array( 'slug' => '2-5-werktage' ) );
+		if ( is_wp_error( $ergebnis ) ) {
+			return;
+		}
+	}
+	update_option( 'kr_lieferzeit_angelegt', 1, false );
+}, 30 );
