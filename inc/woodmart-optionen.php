@@ -4,9 +4,10 @@
  *
  * WoodMart speichert seine Theme-Einstellungen in der Option „xts-woodmart-options“, die die REST-API nicht
  * bereitstellt. Freigegeben sind hier AUSSCHLIESSLICH Schlüssel des Versand-Fortschrittsbalkens
- * („shipping_progress…“), nur für Administratoren (manage_options):
+ * („shipping_progress…“) und – seit 1.2.78 – die Leistungs-Schalter aus Theme Settings → Performance
+ * (Lazy Load, Kombinieren, Preload u. ä., siehe kr_wd_erlaubt), nur für Administratoren (manage_options):
  *   GET  /wp-json/kr/v1/woodmart-optionen        → aktuelle Werte dieser Schlüssel
- *   POST /wp-json/kr/v1/woodmart-optionen {…}    → nur vorhandene „shipping_progress…“-Schlüssel ändern
+ *   POST /wp-json/kr/v1/woodmart-optionen {…}    → nur vorhandene freigegebene Schlüssel ändern
  * Vor jeder Änderung wird der alte Wert in der Option kr_woodmart_optionen_backup gesichert.
  */
 
@@ -15,7 +16,14 @@ defined( 'ABSPATH' ) || exit;
 const KR_WD_OPTION = 'xts-woodmart-options';
 
 function kr_wd_erlaubt( $schluessel ) {
-	return is_string( $schluessel ) && 0 === strpos( $schluessel, 'shipping_progress' );
+	if ( ! is_string( $schluessel ) ) {
+		return false;
+	}
+	if ( 0 === strpos( $schluessel, 'shipping_progress' ) ) {
+		return true;
+	}
+	// Seit 1.2.78 zusätzlich Leistungs-Schalter (Theme Settings → Performance), Freigabe Betreiber 20.12.2026.
+	return (bool) preg_match( '/(lazy|combin|preload|defer|minif|gutenberg|emoji|font_awesome|font_display|google_font|disable_owl|always_use|async|light_font)/', $schluessel );
 }
 
 function kr_wd_lesen() {
