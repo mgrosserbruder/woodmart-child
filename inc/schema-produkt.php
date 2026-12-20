@@ -80,24 +80,26 @@ function kr_schema_versandregeln() {
 	);
 	$pauschale = null;
 	$frei_ab   = 0.0;
-	// Methoden direkt aus der Datenbank (ohne Frontend-Filter, die je nach leerem Warenkorb
-	// „Kostenloser Versand“ ausblenden) und ihre Instanz-Einstellungen lesen.
-	$speicher = WC_Data_Store::load( 'shipping-zone' );
-	foreach ( (array) $speicher->get_methods( $zone->get_id(), true ) as $zeile ) {
-		$einst = (array) get_option( 'woocommerce_' . $zeile->method_id . '_' . $zeile->instance_id . '_settings', array() );
-		if ( 'flat_rate' === $zeile->method_id && null === $pauschale && isset( $einst['cost'] ) ) {
-			$kosten = str_replace( ',', '.', (string) $einst['cost'] );
+	// Gleicher Weg wie die Warenkorb-Fortschrittsanzeige (kr_versandfrei_ab): aktive Methoden
+	// der Zone als Objekte, Werte über get_option() der jeweiligen Instanz.
+	foreach ( $zone->get_shipping_methods( true ) as $methode ) {
+		if ( 'flat_rate' === $methode->id && null === $pauschale ) {
+			$kosten = str_replace( ',', '.', (string) $methode->get_option( 'cost' ) );
 			if ( is_numeric( $kosten ) ) {
 				$pauschale = (float) $kosten;
 			}
 		}
-		if ( 'free_shipping' === $zeile->method_id && isset( $einst['requires'], $einst['min_amount'] )
-			&& in_array( $einst['requires'], array( 'min_amount', 'either' ), true ) ) {
-			$mindest = str_replace( ',', '.', (string) $einst['min_amount'] );
-			if ( is_numeric( $mindest ) ) {
+		if ( 'free_shipping' === $methode->id
+			&& in_array( $methode->get_option( 'requires' ), array( 'min_amount', 'either' ), true ) ) {
+			$mindest = str_replace( ',', '.', (string) $methode->get_option( 'min_amount' ) );
+			if ( is_numeric( $mindest ) && (float) $mindest > 0 ) {
 				$frei_ab = (float) $mindest;
 			}
 		}
+	}
+	// Rückfall: dieselbe Funktion, die im Warenkorb nachweislich die Grenze findet.
+	if ( $frei_ab <= 0 && function_exists( 'kr_versandfrei_ab' ) && WC()->cart ) {
+		$frei_ab = (float) kr_versandfrei_ab();
 	}
 	if ( null !== $pauschale ) {
 		$regeln = array( 'land' => $land, 'pauschale' => $pauschale, 'frei_ab' => $frei_ab );
